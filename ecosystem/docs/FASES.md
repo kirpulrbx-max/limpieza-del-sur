@@ -74,3 +74,15 @@ Ver también [AUDITORIA.md](AUDITORIA.md) y [OBJETOS.md](OBJETOS.md).
 | 9. Pruebas | 167 comprobaciones headless + partida automatizada con render real (0 fallos) | ✅ |
 
 Pendiente: medir rendimiento en GPU real y ampliar el catálogo (más herramientas, máquinas y criaturas) sobre la arquitectura ya creada.
+
+---
+
+# Iteración 3 — Prólogo narrado, mundo con semilla y vida ambiental
+
+| Elemento | Detalle | Verificación |
+|---|---|---|
+| Prólogo | 6 escenas: continente vivo → degradación (vitalidad 100 % → 0 %) → terremoto (temblor de cámara, retumbo procedural, fragmentos que caen) → islas que se separan hasta su posición real → isla inicial con la semilla de esperanza → transición a la cámara del jugador. Franjas de cine, subtítulos, se puede saltar | Capturas de las 6 escenas con render real (`tests/intro_shots.gd`) |
+| Narrador | Voz de ElevenLabs para las frases 1-3; las 4-6 con subtítulos (sin créditos en la cuenta) | Archivos en `assets/audio/narration/` |
+| Semilla | `IslandLayout` deriva toda la geometría de `noise_seed + semilla del mundo`: FBM con domain warp, crestas, montaña, costa irregular; valle fértil plano para las parcelas | 6 pruebas nuevas: determinismo, variación, altura, parcelas en terreno suave |
+| Islas más grandes | Origen 22 m (antes 14), Cristalina 19 m, Laguna 24 m; malla de 44 × 144 + 20 anillos de roca | Partida automática completa |
+| Vida ambiental | Bandadas de aves (vitalidad > 40 %), cantos procedurales de día, sonido 3D del agua en estanques y cascada | Compilación y partida automática |

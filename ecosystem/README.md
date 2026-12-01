@@ -42,6 +42,19 @@ el resto (islas, estructuras, efectos, iconos y audio) se genera por código.
 | **Esc** | Menú de sistema / salir del modo construcción |
 | **F5 / F9** | Guardado / carga rápida · **F1** ocultar HUD |
 
+## Historia y mundo
+
+**Prólogo narrado.** Hubo un tiempo en que el mundo era un único continente lleno de vida.
+Un día empezó a apagarse y el aire se quedó sin oxígeno; después, un terremoto lo partió en
+pedazos que quedaron suspendidos en el cielo. Al crear un mundo nuevo se reproduce una
+cinemática con narrador, subtítulos y el terremoto que separa las islas reales de tu mundo
+(se puede saltar con Espacio/Esc y volver a ver desde Menú > Sistema).
+
+**Semilla del mundo (como en Minecraft).** Al pulsar NEW WORLD puedes escribir una semilla
+(texto o número; vacío = aleatoria). La semilla decide la costa con bahías y cabos, las
+colinas, la montaña con crestas de cada isla y dónde flota cada una. La misma semilla genera
+siempre el mismo mundo; aparece en Menú > Estadísticas.
+
 ## Primeros minutos
 
 1. Mira el estanque y pulsa **E** para recoger agua.

@@ -49,6 +49,27 @@ func _run() -> void:
 	for m in DB.missions:
 		check(m.target > 0, "misión %s con objetivo" % m.id)
 
+	print("== Semilla del mundo")
+	var la := IslandLayout.new(DB.island(&"origin"), 22.0, 12345)
+	var lb := IslandLayout.new(DB.island(&"origin"), 22.0, 12345)
+	var lc := IslandLayout.new(DB.island(&"origin"), 22.0, 999)
+	check(is_equal_approx(la.height_at(14, 3), lb.height_at(14, 3)) and is_equal_approx(la.edge_radius(1.0), lb.edge_radius(1.0)), "misma semilla = misma isla")
+	check(not is_equal_approx(la.height_at(14, 3), lc.height_at(14, 3)) or la.mountain_pos != lc.mountain_pos, "otra semilla = otra isla")
+	check(GameState.seed_from_text("ecosystem") == GameState.seed_from_text("ecosystem"), "las semillas de texto son deterministas")
+	check(la.mountain_height > 3.0, "la isla tiene montaña (%.1f m)" % la.mountain_height)
+	var maxh := 0.0
+	for i in 200:
+		var ang := TAU * i / 200.0
+		for f in [0.3, 0.6, 0.8]:
+			maxh = maxf(maxh, la.height_at(cos(ang) * 22.0 * f, sin(ang) * 22.0 * f))
+	check(maxh > 4.0, "relieve con altura real (máx. %.1f m)" % maxh)
+	var flat := true
+	for q in la.plot_positions(8):
+		var hd := absf(la.height_at(q.x + 0.7, q.y) - la.height_at(q.x - 0.7, q.y))
+		if hd > 0.6:
+			flat = false
+	check(flat, "las parcelas quedan en el valle fértil (terreno suave)")
+
 	print("== Primer bucle de juego")
 	gs.new_game()
 	gs.running = false

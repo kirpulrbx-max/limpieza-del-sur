@@ -55,7 +55,7 @@ func _ready() -> void:
 	env.sdfgi_cascades = 4
 	env.sdfgi_min_cell_size = 0.25
 	env.sdfgi_energy = 0.9
-	env.volumetric_fog_density = 0.012
+	env.volumetric_fog_density = 0.006
 	env.volumetric_fog_albedo = Color(0.85, 0.95, 1.0)
 	env.volumetric_fog_anisotropy = 0.55
 	env.volumetric_fog_length = 80.0

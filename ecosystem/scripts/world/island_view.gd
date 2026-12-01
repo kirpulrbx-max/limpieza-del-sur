@@ -68,6 +68,7 @@ func rebuild() -> void:
 	plots.clear()
 	crystals.clear()
 	layout = GameState.layout(def.id)
+	position = GameState.island_position(def.id)
 	terrain_mat.set_shader_parameter("water_level", layout.water_level())
 	_build_terrain()
 	if def.pond_radius > 0.0:
@@ -114,9 +115,9 @@ func _process(_delta: float) -> void:
 func _build_terrain() -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var nr := 24
-	var ns := 80
-	var nd := 14
+	var nr := 44
+	var ns := 144
+	var nd := 20
 	var rock := FastNoiseLite.new()
 	rock.seed = def.noise_seed + 7
 	rock.frequency = 0.12
@@ -253,8 +254,8 @@ func _build_plots() -> void:
 func _build_grass() -> void:
 	var density: float = SaveManager.settings.get("grass_density", 1.0)
 	var area_ratio := pow(layout.radius / 14.0, 2.0)
-	var n := int(3200 * density * area_ratio)
-	var nf := int(450 * density * area_ratio)
+	var n := mini(int(3200 * density * area_ratio), int(9000 * density))
+	var nf := mini(int(450 * density * area_ratio), int(1200 * density))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = def.noise_seed * 977
 	var avoid: Array[Vector2] = layout.plot_positions(GameState.plot_count(def.id))
@@ -339,8 +340,8 @@ func _build_decor() -> void:
 	var plots := layout.plot_positions(GameState.plot_count(def.id))
 	var crystal_pos := layout.crystal_positions()
 	var area := pow(layout.radius / 14.0, 2.0)
-	var n_rocks := int(9 * area)
-	var n_plants := int(22 * area)
+	var n_rocks := mini(int(9 * area), 24)
+	var n_plants := mini(int(22 * area), 40)
 	var placed: Array[Vector2] = []
 	for i in n_rocks + n_plants:
 		var is_rock := i < n_rocks

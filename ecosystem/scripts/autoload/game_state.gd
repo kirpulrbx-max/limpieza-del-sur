@@ -54,6 +54,8 @@ var warnings: Array[String] = []
 var selected_species: StringName = &"fern"
 var next_id := 1
 var current_island: StringName = &"origin"
+## Semilla del mundo: determina la forma, el relieve y la posición de las islas.
+var world_seed := 0
 
 var _acc := 0.0
 var _layouts := {}
@@ -94,7 +96,8 @@ func tick(dt: float) -> void:
 # Partida nueva / renacimiento
 # ======================================================================================
 
-func new_game() -> void:
+func new_game(seed_value: int = -1) -> void:
+	world_seed = seed_value if seed_value >= 0 else randi() % 1000000000
 	prestige_levels = {}
 	ecos = 0.0
 	lifetime = {"essence_total": 0.0, "prestiges": 0.0, "playtime": 0.0, "ecos_earned": 0.0}
@@ -336,10 +339,30 @@ func layout(id: StringName) -> IslandLayout:
 	var r := island_radius(id)
 	var key := String(id)
 	var l: IslandLayout = _layouts.get(key)
-	if l == null or not is_equal_approx(l.radius, r):
-		l = IslandLayout.new(DB.island(id), r)
+	if l == null or not is_equal_approx(l.radius, r) or l.world_seed != world_seed:
+		l = IslandLayout.new(DB.island(id), r, world_seed)
 		_layouts[key] = l
 	return l
+
+
+## Posición de la isla en el mundo: la base de los datos más un desplazamiento según la semilla.
+func island_position(id: StringName) -> Vector3:
+	var d := DB.island(id)
+	if id == &"origin":
+		return d.position
+	var rng := RandomNumberGenerator.new()
+	rng.seed = d.noise_seed * 977 + world_seed
+	return d.position + Vector3(rng.randf_range(-6.0, 6.0), rng.randf_range(-3.0, 3.0), rng.randf_range(-6.0, 6.0))
+
+
+## Convierte un texto de semilla (como en Minecraft) en un número.
+static func seed_from_text(text: String) -> int:
+	text = text.strip_edges()
+	if text == "":
+		return randi() % 1000000000
+	if text.is_valid_int():
+		return absi(text.to_int()) % 1000000000
+	return absi(text.hash()) % 1000000000
 
 
 func plot_count(id: StringName) -> int:
@@ -875,6 +898,7 @@ func serialize() -> Dictionary:
 		"selected_species": String(selected_species), "next_id": next_id,
 		"vitality": vitality,
 		"inventory": Inventory.serialize(),
+		"world_seed": world_seed,
 	}
 
 
@@ -921,6 +945,8 @@ func deserialize(d: Dictionary) -> void:
 	selected_species = StringName(d.get("selected_species", "fern"))
 	next_id = int(d.get("next_id", 1))
 	vitality = float(d.get("vitality", 0.0))
+	world_seed = int(d.get("world_seed", 0))
+	_layouts = {}
 	Inventory.deserialize(d.get("inventory", {}))
 	recompute_biodiversity()
 	vitality = maxf(vitality, vitality_target * 0.8)

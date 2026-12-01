@@ -190,6 +190,7 @@ func _build_sounds() -> void:
 	_sounds["build"] = _to_wav(_concat([_noise_burst(0.2, 15.0, 0.4, 0.15), _tone([392.0, 587.0], 0.5, 5.0, 0.3), _tone([784.0], 0.5, 6.0, 0.25)], 0.08))
 	_sounds["step"] = _to_wav(_noise_burst(0.09, 40.0, 0.22, 0.12))
 	_sounds["bloom"] = _to_wav(_concat([_tone([1318.0], 0.4, 7.0, 0.25), _tone([1568.0], 0.4, 7.0, 0.25), _tone([2093.0], 0.6, 5.0, 0.22)], 0.05))
+	_sounds["quake"] = _to_wav(_quake())
 	_bell = _to_wav(_tone([523.25, 523.25 * 3.01], 2.5, 1.6, 0.35))
 
 
@@ -243,3 +244,70 @@ func _render_pad() -> void:
 			var lfo := 0.75 + 0.25 * sin(TAU * 0.11 * tt)
 			out[wrapped] += v * env * lfo * 0.045
 	_pad_stream = _to_wav(out, true, pr)
+
+
+## Retumbo del terremoto: ruido muy grave con golpes y crujidos.
+func _quake() -> PackedFloat32Array:
+	var n := int(5.0 * RATE)
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var y := 0.0
+	var y2 := 0.0
+	var r := RandomNumberGenerator.new()
+	r.seed = 11
+	for i in n:
+		var t := float(i) / RATE
+		y += (r.randf_range(-1.0, 1.0) - y) * 0.012
+		y2 += (y - y2) * 0.05
+		var env := minf(t / 0.4, 1.0) * exp(-t * 0.55)
+		var thump := sin(TAU * 38.0 * t) * exp(-fmod(t, 0.9) * 6.0) * 0.5
+		var crack := 0.0
+		if fmod(t * 3.7, 1.0) < 0.02:
+			crack = r.randf_range(-0.6, 0.6)
+		out[i] = (y2 * 9.0 + thump + crack) * env * 0.8
+	return out
+
+
+var _water_loop: AudioStreamWAV
+var _chirps: Array = []
+
+
+## Bucle de agua corriente (ruido filtrado con burbujeo) para fuentes 3D.
+func water_loop() -> AudioStreamWAV:
+	if _water_loop:
+		return _water_loop
+	var n := RATE * 4
+	var out := PackedFloat32Array()
+	out.resize(n)
+	var r := RandomNumberGenerator.new()
+	r.seed = 5
+	var y := 0.0
+	var y2 := 0.0
+	for i in n:
+		var t := float(i) / n
+		y += (r.randf_range(-1.0, 1.0) - y) * 0.35
+		y2 += (y - y2) * 0.25
+		var edge := minf(1.0, minf(t, 1.0 - t) * 30.0)
+		var bubble := 0.0
+		if r.randf() < 0.0004:
+			bubble = 0.3
+		out[i] = (y2 * 0.9 + bubble * sin(float(i) * 0.35)) * edge * 0.6
+	_water_loop = _to_wav(out, true)
+	return _water_loop
+
+
+## Canto de pájaro procedural (tres variantes de trinos con barrido de frecuencia).
+func play_chirp(seed_value: int) -> void:
+	if _chirps.is_empty():
+		for v in 3:
+			var parts := []
+			var base: float = [2600.0, 3200.0, 2200.0][v]
+			for k in [3, 4, 2][v]:
+				parts.append(_tone([base * (1.0 + 0.08 * k)], 0.09, 25.0, 0.18, [4.0, -3.0, 6.0][v]))
+			_chirps.append(_to_wav(_concat(parts, 0.08)))
+	var p := _get_player()
+	p.stream = _chirps[seed_value % _chirps.size()]
+	p.bus = "Ambience"
+	p.pitch_scale = 0.9 + float(seed_value % 20) / 100.0
+	p.volume_db = -16.0
+	p.play()

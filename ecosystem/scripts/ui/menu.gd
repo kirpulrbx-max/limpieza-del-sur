@@ -533,7 +533,7 @@ func _build_stats() -> void:
 		["Plantas sembradas", NumFmt.fmt(s.get("plants_planted", 0.0))], ["Siembras automáticas", NumFmt.fmt(s.get("auto_planted", 0.0))],
 		["Plantas maduradas", NumFmt.fmt(s.get("plants_matured", 0.0))], ["Floraciones cosechadas", NumFmt.fmt(s.get("blooms_harvested", 0.0))],
 		["Mejoras compradas", NumFmt.fmt(s.get("upgrades_bought", 0.0))], ["Estructuras construidas", NumFmt.fmt(s.get("structures_built", 0.0))],
-		["Distancia recorrida", "%s m" % NumFmt.fmt(s.get("distance_walked", 0.0))], ["Islas visitadas", "%d / %d" % [GameState.islands_visited.size(), DB.islands.size()]],
+		["Distancia recorrida", "%s m" % NumFmt.fmt(s.get("distance_walked", 0.0))], ["Semilla del mundo", str(GameState.world_seed)], ["Islas visitadas", "%d / %d" % [GameState.islands_visited.size(), DB.islands.size()]],
 	]))
 	_section("Producción y multiplicadores")
 	var rows := []
@@ -654,7 +654,10 @@ func _build_system() -> void:
 	row.add_child(Aero.button("Nueva partida", func():
 		hud.dialog("¿Nueva partida?", "Se perderá todo el progreso, incluidos los Ecos.", [["Cancelar", Callable()], ["Borrar y empezar", func():
 			visible = false
-			hud.world.start_game(false)]]), 220))
+			hud.world.start_game(false, -1, true)]]), 220))
+	row.add_child(Aero.button("Ver el prólogo", func():
+		visible = false
+		hud.world.play_intro_cinematic(), 200))
 	row.add_child(Aero.button("Guardar y salir", func():
 		SaveManager.save_game(true)
 		get_tree().quit(), 220))

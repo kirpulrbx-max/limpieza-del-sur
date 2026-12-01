@@ -624,12 +624,12 @@ func show_title() -> void:
 	world.set_title_mode(true)
 
 
-func start_from_title(load_save: bool) -> void:
+func start_from_title(load_save: bool, seed_value: int = -1, play_intro: bool = false) -> void:
 	if title:
 		title.queue_free()
 		title = null
 	world.set_title_mode(false)
-	world.start_game(load_save)
+	world.start_game(load_save, seed_value, play_intro)
 	Audio.play("levelup")
 
 

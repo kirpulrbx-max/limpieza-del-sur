@@ -10,6 +10,7 @@ const FAUNA_SCRIPT := preload("res://scripts/world/fauna_view.gd")
 const ENV_SCRIPT := preload("res://scripts/world/environment_controller.gd")
 const ITEM_SPAWNER_SCRIPT := preload("res://scripts/world/item_spawner.gd")
 const LANDMARKS_SCRIPT := preload("res://scripts/world/landmarks.gd")
+const AMBIENT_SCRIPT := preload("res://scripts/world/ambient_life.gd")
 const PLAYER_SCENE := preload("res://scenes/player.tscn")
 const HUD_SCRIPT := preload("res://scripts/ui/hud.gd")
 
@@ -21,6 +22,7 @@ var env_ctrl: Node3D
 var phenomena: Node3D
 var pickups: Node3D
 var landmarks: Node3D
+var ambient: Node3D
 var title_cam: Camera3D
 var _title_mode := false
 var _orbit := 0.0
@@ -49,6 +51,10 @@ func _ready() -> void:
 	landmarks.set_script(LANDMARKS_SCRIPT)
 	add_child(landmarks)
 	landmarks.setup(islands["origin"])
+	ambient = Node3D.new()
+	ambient.set_script(AMBIENT_SCRIPT)
+	ambient.world = self
+	add_child(ambient)
 	title_cam = Camera3D.new()
 	title_cam.fov = 60.0
 	title_cam.far = 1500.0
@@ -101,7 +107,16 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--title-shot="):
 			title_shot = true
-	if title_shot:
+	var intro_shots := false
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--intro-shots="):
+			intro_shots = true
+	if intro_shots:
+		var ish := Node.new()
+		ish.set_script(load("res://tests/intro_shots.gd"))
+		ish.world = self
+		add_child(ish)
+	elif title_shot:
 		var ts := Node.new()
 		ts.set_script(load("res://tests/title_shot.gd"))
 		ts.world = self
@@ -116,17 +131,44 @@ func _ready() -> void:
 
 
 ## Arranca la partida (desde la pantalla de título).
-func start_game(load_save: bool) -> void:
+## Arranca la partida. seed_value < 0 = semilla aleatoria. play_intro muestra el prólogo.
+func start_game(load_save: bool, seed_value: int = -1, play_intro: bool = false) -> void:
 	if load_save and SaveManager.has_save():
 		SaveManager.load_game(true)
 	else:
 		SaveManager.delete_save()
-		GameState.new_game()
+		GameState.new_game(seed_value)
 		GameState.world_reset.emit()
-		_spawn_intro_phenomena()
 		SaveManager.save_game(true)
 	respawn_player()
+	if play_intro and not load_save:
+		play_intro_cinematic(func():
+			_spawn_intro_phenomena()
+			GameState.running = true)
+		return
+	if not load_save:
+		_spawn_intro_phenomena()
 	GameState.running = true
+
+
+## Reproduce el prólogo narrado (también se puede ver desde el menú Sistema).
+func play_intro_cinematic(on_done: Callable = Callable()) -> void:
+	var was_running := GameState.running
+	GameState.running = false
+	var saved_vitality := GameState.vitality
+	var c := Node.new()
+	c.set_script(load("res://scripts/world/intro_cinematic.gd"))
+	c.name = "IntroCinematic"
+	add_child(c)
+	hud.root.visible = false
+	c.finished.connect(func():
+		hud.root.visible = true
+		if not on_done.is_valid():
+			GameState.vitality = saved_vitality
+			GameState.running = was_running
+		else:
+			on_done.call())
+	c.play(self)
 
 
 func _spawn_intro_phenomena() -> void:
@@ -165,6 +207,8 @@ func rebuild_from_state() -> void:
 	for d in DB.islands:
 		if d.bridge_from != &"" and GameState.is_island_unlocked(d.id):
 			_make_bridge(d, false)
+	landmarks.rebuild()
+	ambient.rebuild_water_sounds()
 
 
 func _make_bridge(d: IslandDef, animate: bool) -> void:
@@ -307,7 +351,7 @@ func _process(delta: float) -> void:
 	if _title_mode:
 		_orbit += delta * 0.04
 		var c: Vector3 = islands["origin"].global_position
-		title_cam.look_at_from_position(c + Vector3(cos(_orbit) * 30.0, 9.0, sin(_orbit) * 30.0), c + Vector3(0, 1.5, 0), Vector3.UP)
+		title_cam.look_at_from_position(c + Vector3(cos(_orbit) * 44.0, 13.0, sin(_orbit) * 44.0), c + Vector3(0, 2.0, 0), Vector3.UP)
 	if not GameState.running:
 		return
 	_island_check -= delta
@@ -331,7 +375,7 @@ func _decor_islets() -> void:
 	var leaf := ProcMesh.gloss(Color(0.3, 0.9, 0.6), 0.25)
 	for i in 16:
 		var a := rng.randf() * TAU
-		var r := rng.randf_range(105.0, 220.0)
+		var r := rng.randf_range(140.0, 260.0)
 		var root := Node3D.new()
 		root.position = Vector3(cos(a) * r, rng.randf_range(-30.0, 28.0), sin(a) * r)
 		root.rotation.y = rng.randf() * TAU

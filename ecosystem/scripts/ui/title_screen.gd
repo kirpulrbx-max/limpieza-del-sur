@@ -89,15 +89,60 @@ func _menu_button(icon: String, text: String, cb: Callable) -> Button:
 	return b
 
 
-func _start(load_save: bool) -> void:
-	hud.start_from_title(load_save)
+func _start(load_save: bool, seed_value: int = -1, intro := false) -> void:
+	hud.start_from_title(load_save, seed_value, intro)
 
 
 func _new_world() -> void:
 	if SaveManager.has_save():
-		hud.dialog("¿Nuevo mundo?", "Se borrará la partida guardada actual (incluidos los Ecos).", [["Cancelar", Callable()], ["Crear nuevo mundo", func(): _start(false)]])
+		hud.dialog("¿Nuevo mundo?", "Se borrará la partida guardada actual (incluidos los Ecos).", [["Cancelar", Callable()], ["Continuar", _seed_dialog]])
 	else:
-		_start(false)
+		_seed_dialog()
+
+
+## Creación de mundo: semilla (texto o número, como en Minecraft) y prólogo opcional.
+func _seed_dialog() -> void:
+	var shade := ColorRect.new()
+	shade.color = Color(0.0, 0.05, 0.04, 0.6)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(shade)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.add_child(center)
+	var p := Aero.panel(Color(0.01, 0.12, 0.09, 0.95), 20)
+	p.custom_minimum_size = Vector2(560, 0)
+	center.add_child(p)
+	var col := Aero.vbox(14)
+	p.add_child(Aero.margin(col, 12))
+	col.add_child(Aero.label("NUEVO MUNDO", 26, Aero.TEXT, true))
+	var info := Aero.label("La semilla decide la forma de las islas: su costa, sus colinas, su montaña y dónde flotan. La misma semilla genera siempre el mismo mundo.", 14, Aero.TEXT_DIM)
+	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	info.custom_minimum_size.x = 520
+	col.add_child(info)
+	var edit := LineEdit.new()
+	edit.placeholder_text = "Semilla (vacío = aleatoria)"
+	edit.custom_minimum_size = Vector2(520, 42)
+	edit.add_theme_stylebox_override("normal", Aero.flat(Color(0.0, 0.08, 0.06, 0.9), Aero.EDGE, 10, 1, 0))
+	edit.add_theme_stylebox_override("focus", Aero.flat(Color(0.0, 0.1, 0.08, 0.95), Color(0.7, 1.0, 0.85), 10, 1, 0))
+	edit.add_theme_font_size_override("font_size", 18)
+	col.add_child(edit)
+	var row := Aero.hbox(10)
+	var lbl := Aero.label("Ver el prólogo narrado", 15)
+	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(lbl)
+	var intro := ToggleSwitch.new()
+	intro.button_pressed = true
+	row.add_child(intro)
+	col.add_child(row)
+	var buttons := Aero.hbox(10)
+	buttons.alignment = BoxContainer.ALIGNMENT_END
+	buttons.add_child(Aero.button("Cancelar", func(): shade.queue_free(), 140))
+	buttons.add_child(Aero.primary(Aero.button("CREAR MUNDO", func():
+		var s := GameState.seed_from_text(edit.text)
+		shade.queue_free()
+		_start(false, s, intro.button_pressed), 200)))
+	col.add_child(buttons)
+	edit.grab_focus()
 
 
 func _load_dialog() -> void:

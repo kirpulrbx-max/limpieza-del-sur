@@ -44,3 +44,12 @@ ARM = oclusión/rugosidad/metal) y sus JPG se recomprimieron (calidad 82) para r
 ## Recursos propios
 
 Islas, estructuras, cristales, objetos procedurales, shaders (agua, cascada, cristal, hierba, cielo, nubes), iconos, emblema y audio se generan por código dentro del proyecto.
+
+## Narración del prólogo — ElevenLabs
+
+| Recurso | Voz | Generado | Licencia / uso | Archivos |
+|---|---|---|---|---|
+| Narración en español (frases 1-3) | «Damián - Deep, Rich and Resonant» (biblioteca de ElevenLabs), modelo eleven_v4 | 2026-12-01 con la cuenta de ElevenLabs del propietario del proyecto | Uso según los términos del plan de ElevenLabs de esa cuenta (los planes de pago permiten uso comercial; el gratuito exige atribución a ElevenLabs) | `assets/audio/narration/n1.mp3` a `n3.mp3` |
+
+Las frases 4 a 6 no se pudieron generar porque la cuenta se quedó sin créditos; el juego
+las muestra con subtítulos y cargará automáticamente `n4.mp3`, `n5.mp3` y `n6.mp3` si se añaden.
