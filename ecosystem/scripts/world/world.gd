@@ -97,7 +97,10 @@ func _ready() -> void:
 
 	rebuild_from_state()
 	respawn_player()
-	var title_shot := OS.get_cmdline_user_args().any(func(x): return x.begins_with("--title-shot="))
+	var title_shot := false
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--title-shot="):
+			title_shot = true
 	if title_shot:
 		var ts := Node.new()
 		ts.set_script(load("res://tests/title_shot.gd"))
