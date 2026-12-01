@@ -27,6 +27,8 @@ ARM = oclusión/rugosidad/metal) y sus JPG se recomprimieron (calidad 82) para r
 | dry_branches_medium_01 | Rico Cilliers | https://polyhaven.com/a/dry_branches_medium_01 | CC0 1.0 | 2026-12-01 | Objeto Madera | Ninguna |
 | planter_pot_clay | Amal Kumar | https://polyhaven.com/a/planter_pot_clay | CC0 1.0 | 2026-12-01 | Objeto Compost | Ninguna |
 | painted_wooden_bench | Kirill Sannikov | https://polyhaven.com/a/painted_wooden_bench | CC0 1.0 | 2026-12-01 | Estructura Banco de madera | Ninguna |
+| island_tree_02 | Rob Tuytel, Rico Cilliers | https://polyhaven.com/a/island_tree_02 | CC0 1.0 | 2026-12-01 | Árboles de los islotes lejanos (geometría reducida de 1,07 M a 24 k triángulos con gltfpack; texturas a 512 px) | Ninguna |
+| jacaranda_tree | Rob Tuytel, Rico Cilliers | https://polyhaven.com/a/jacaranda_tree | CC0 1.0 | 2026-12-01 | Árboles de los islotes lejanos (geometría reducida de 3,86 M a 39 k triángulos con gltfpack; texturas a 512 px) | Ninguna |
 
 ## Texturas — ambientCG
 

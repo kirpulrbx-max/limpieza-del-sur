@@ -370,26 +370,12 @@ func _process(delta: float) -> void:
 func _decor_islets() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 2024
-	var rock := ProcMesh.gloss(Color(0.78, 0.84, 0.94), 0.55)
-	var grass := ProcMesh.gloss(Color(0.42, 0.86, 0.52), 0.45)
-	var leaf := ProcMesh.gloss(Color(0.3, 0.9, 0.6), 0.25)
 	for i in 16:
 		var a := rng.randf() * TAU
 		var r := rng.randf_range(140.0, 260.0)
-		var root := Node3D.new()
-		root.position = Vector3(cos(a) * r, rng.randf_range(-30.0, 28.0), sin(a) * r)
-		root.rotation.y = rng.randf() * TAU
-		add_child(root)
-		var s := rng.randf_range(3.0, 8.0)
-		# Base rocosa irregular: varios conos desplazados.
-		for k in 3:
-			var off := Vector3(rng.randf_range(-0.3, 0.3) * s, -s * (0.5 + 0.25 * k), rng.randf_range(-0.3, 0.3) * s)
-			var rr := s * (1.0 - 0.28 * k)
-			ProcMesh.add(root, ProcMesh.cylinder(rr, rr * 0.15, s * (1.1 - 0.2 * k), 7), rock, off, Vector3.ONE, Vector3(0, rng.randf() * TAU, 0), false)
-		ProcMesh.add(root, ProcMesh.sphere(1.0, 12), grass, Vector3(0, 0.1, 0), Vector3(s * 1.05, s * 0.18, s * 1.05), Vector3.ZERO, false)
-		for t in rng.randi_range(1, 3):
-			var tp := Vector3(rng.randf_range(-0.5, 0.5) * s, s * 0.15, rng.randf_range(-0.5, 0.5) * s)
-			ProcMesh.add(root, ProcMesh.cylinder(0.12 * s / 4.0, 0.2 * s / 4.0, s * 0.5, 6), ProcMesh.white(), tp + Vector3(0, s * 0.25, 0), Vector3.ONE, Vector3.ZERO, false)
-			ProcMesh.add(root, ProcMesh.sphere(1.0, 12), leaf, tp + Vector3(0, s * 0.6, 0), Vector3.ONE * s * 0.28, Vector3.ZERO, false)
-		if rng.randf() < 0.5:
-			ProcMesh.add(root, ProcMesh.crystal(), ProcMesh.glass(Color(0.6, 0.9, 1.0, 0.4), 1.0, 0.6), Vector3(0, -s * 1.4, 0), Vector3(s * 0.35, s * 0.8, s * 0.35), Vector3(PI, 0, 0), false)
+		var islet := DecorIslet.new()
+		islet.name = "Islet%d" % i
+		islet.position = Vector3(cos(a) * r, rng.randf_range(-30.0, 28.0), sin(a) * r)
+		islet.rotation.y = rng.randf() * TAU
+		add_child(islet)
+		islet.build(rng.randf_range(5.0, 12.0), rng.randi())
