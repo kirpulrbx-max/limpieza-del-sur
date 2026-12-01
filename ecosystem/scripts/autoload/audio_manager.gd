@@ -31,7 +31,7 @@ func _ready() -> void:
 	_pad_player.volume_db = -9.0
 	add_child(_pad_player)
 	_wind_player = AudioStreamPlayer.new()
-	_wind_player.bus = "Music"
+	_wind_player.bus = "Ambience"
 	_wind_player.volume_db = -20.0
 	_wind_player.stream = _make_wind()
 	add_child(_wind_player)
@@ -40,7 +40,7 @@ func _ready() -> void:
 
 
 func _setup_buses() -> void:
-	for bus_name in ["Music", "SFX"]:
+	for bus_name in ["Music", "SFX", "Ambience"]:
 		if AudioServer.get_bus_index(bus_name) == -1:
 			AudioServer.add_bus()
 			var idx := AudioServer.bus_count - 1
@@ -65,6 +65,7 @@ func apply_volumes() -> void:
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(s.master_volume, 0.0001)))
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Music"), linear_to_db(maxf(s.music_volume, 0.0001)))
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("SFX"), linear_to_db(maxf(s.sfx_volume, 0.0001)))
+	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Ambience"), linear_to_db(maxf(float(s.get("ambience_volume", 0.7)), 0.0001)))
 
 
 func _process(delta: float) -> void:
@@ -83,7 +84,7 @@ func _process(delta: float) -> void:
 		p.stream = _bell
 		p.pitch_scale = pow(2.0, PENTA[_rng.randi() % PENTA.size()] / 12.0)
 		p.volume_db = -22.0 + 8.0 * GameState.vitality
-		p.bus = "Music"
+		p.bus = "Ambience"
 		p.play()
 
 

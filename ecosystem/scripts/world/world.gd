@@ -8,6 +8,8 @@ const BRIDGE_SCRIPT := preload("res://scripts/world/bridge_view.gd")
 const PHENOMENA_SCRIPT := preload("res://scripts/world/phenomena.gd")
 const FAUNA_SCRIPT := preload("res://scripts/world/fauna_view.gd")
 const ENV_SCRIPT := preload("res://scripts/world/environment_controller.gd")
+const ITEM_SPAWNER_SCRIPT := preload("res://scripts/world/item_spawner.gd")
+const LANDMARKS_SCRIPT := preload("res://scripts/world/landmarks.gd")
 const PLAYER_SCENE := preload("res://scenes/player.tscn")
 const HUD_SCRIPT := preload("res://scripts/ui/hud.gd")
 
@@ -17,6 +19,11 @@ var plant_views := {}
 var structure_views := {}
 var env_ctrl: Node3D
 var phenomena: Node3D
+var pickups: Node3D
+var landmarks: Node3D
+var title_cam: Camera3D
+var _title_mode := false
+var _orbit := 0.0
 var fauna: Node3D
 var player: CharacterBody3D
 var hud: CanvasLayer
@@ -38,6 +45,14 @@ func _ready() -> void:
 		iv.setup(d)
 		islands[String(d.id)] = iv
 	_decor_islets()
+	landmarks = Node3D.new()
+	landmarks.set_script(LANDMARKS_SCRIPT)
+	add_child(landmarks)
+	landmarks.setup(islands["origin"])
+	title_cam = Camera3D.new()
+	title_cam.fov = 60.0
+	title_cam.far = 1500.0
+	add_child(title_cam)
 	plants_root = Node3D.new()
 	plants_root.name = "Plants"
 	add_child(plants_root)
@@ -49,6 +64,11 @@ func _ready() -> void:
 	phenomena.name = "Phenomena"
 	phenomena.world = self
 	add_child(phenomena)
+	pickups = Node3D.new()
+	pickups.set_script(ITEM_SPAWNER_SCRIPT)
+	pickups.name = "ItemPickups"
+	pickups.world = self
+	add_child(pickups)
 	fauna = Node3D.new()
 	fauna.set_script(FAUNA_SCRIPT)
 	fauna.name = "Fauna"
@@ -77,7 +97,13 @@ func _ready() -> void:
 
 	rebuild_from_state()
 	respawn_player()
-	if "--autotest" in OS.get_cmdline_user_args():
+	var title_shot := OS.get_cmdline_user_args().any(func(x): return x.begins_with("--title-shot="))
+	if title_shot:
+		var ts := Node.new()
+		ts.set_script(load("res://tests/title_shot.gd"))
+		ts.world = self
+		add_child(ts)
+	elif "--autotest" in OS.get_cmdline_user_args():
 		var bot := Node.new()
 		bot.set_script(load("res://tests/autoplay.gd"))
 		bot.world = self
@@ -128,6 +154,7 @@ func rebuild_from_state() -> void:
 		b.queue_free()
 	bridges.clear()
 	phenomena.clear()
+	pickups.clear()
 	for p in GameState.plants:
 		_on_plant_added(p)
 	for s in GameState.structures:
@@ -165,6 +192,8 @@ func _on_island_changed(id: StringName) -> void:
 	for d in DB.islands:
 		if bridges.has(String(d.id)) and (d.bridge_from == id or d.id == id):
 			bridges[String(d.id)].rebuild()
+	if id == &"origin":
+		landmarks.rebuild()
 	GameState.notify.emit("La isla se expande: nuevas parcelas fértiles", "good")
 
 
@@ -236,6 +265,8 @@ func placement_error(type: StringName, island_id: StringName, world_pos: Vector3
 		return "Demasiado cerca del borde"
 	if lay.is_in_pond(p.x, p.y, sd.footprint + 0.3):
 		return "No se puede construir en el agua"
+	if lay.is_blocked(p, sd.footprint):
+		return "Demasiado cerca del pabellón o la cascada"
 	for q in lay.plot_positions(GameState.plot_count(island_id)):
 		if p.distance_to(q) < sd.footprint + 0.9:
 			return "Demasiado cerca de una parcela"
@@ -258,7 +289,22 @@ func island_at(world_pos: Vector3) -> Node3D:
 	return null
 
 
+## Pantalla de título: cámara orbitando la isla con el ecosistema en todo su esplendor.
+func set_title_mode(on: bool) -> void:
+	_title_mode = on
+	if on:
+		GameState.vitality = 0.92
+		GameState.time_of_day = 0.4
+		title_cam.make_current()
+	else:
+		player.camera.make_current()
+
+
 func _process(delta: float) -> void:
+	if _title_mode:
+		_orbit += delta * 0.04
+		var c: Vector3 = islands["origin"].global_position
+		title_cam.look_at_from_position(c + Vector3(cos(_orbit) * 30.0, 9.0, sin(_orbit) * 30.0), c + Vector3(0, 1.5, 0), Vector3.UP)
 	if not GameState.running:
 		return
 	_island_check -= delta

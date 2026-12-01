@@ -12,7 +12,7 @@ func _ready() -> void:
 
 func _draw() -> void:
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(1, 1, 1, 0.22 if not disabled else 0.06)
+	sb.bg_color = Color(0.8, 1.0, 0.9, 0.12 if not disabled else 0.03)
 	sb.corner_radius_top_left = 9
 	sb.corner_radius_top_right = 9
 	sb.corner_radius_bottom_left = 3

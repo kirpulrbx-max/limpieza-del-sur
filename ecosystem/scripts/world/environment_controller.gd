@@ -14,6 +14,7 @@ var fireflies: GPUParticles3D
 var cloud_mat: ShaderMaterial
 var follow: Node3D
 var _cloud_offset := 0.0
+var _fx := 1.0
 
 const DAY := {"top": Color(0.13, 0.48, 0.95), "hor": Color(0.66, 0.9, 1.0), "bot": Color(0.45, 0.76, 1.0)}
 const DUSK := {"top": Color(0.25, 0.3, 0.7), "hor": Color(1.0, 0.68, 0.5), "bot": Color(0.6, 0.55, 0.85)}
@@ -33,15 +34,32 @@ func _ready() -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_energy = 1.0
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.tonemap_exposure = 1.0
+	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.tonemap_exposure = 1.05
 	env.tonemap_white = 6.0
 	env.glow_enabled = true
-	env.glow_intensity = 0.7
-	env.glow_strength = 1.0
-	env.glow_bloom = 0.08
-	env.glow_hdr_threshold = 0.9
+	env.glow_intensity = 0.55
+	env.glow_strength = 0.9
+	env.glow_bloom = 0.05
+	env.glow_hdr_threshold = 1.0
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
+	env.ssao_radius = 1.2
+	env.ssao_intensity = 1.6
+	env.ssao_power = 1.4
+	env.ssil_radius = 4.0
+	env.ssil_intensity = 0.9
+	env.ssr_max_steps = 48
+	env.ssr_fade_in = 0.15
+	env.ssr_fade_out = 2.0
+	env.sdfgi_use_occlusion = true
+	env.sdfgi_cascades = 4
+	env.sdfgi_min_cell_size = 0.25
+	env.sdfgi_energy = 0.9
+	env.volumetric_fog_density = 0.012
+	env.volumetric_fog_albedo = Color(0.85, 0.95, 1.0)
+	env.volumetric_fog_anisotropy = 0.55
+	env.volumetric_fog_length = 80.0
+	env.volumetric_fog_ambient_inject = 0.25
 	env.fog_enabled = true
 	env.fog_light_color = DAY.hor
 	env.fog_density = 0.004
@@ -72,13 +90,32 @@ func _ready() -> void:
 	moon.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 	add_child(moon)
 
+	add_to_group("graphics_settings")
 	_build_clouds()
 	bubbles = _make_ambient(80, ProcMesh.sphere(0.12, 10), ProcMesh.glass(Color(0.85, 1.0, 1.0, 0.06), 0.4, 1.0, 1.4), Vector3(0, 0.35, 0), 14.0)
 	fireflies = _make_ambient(90, ProcMesh.sphere(0.04, 6), ProcMesh.neon(Color(0.8, 1.0, 0.5), 5.0), Vector3(0, 0.05, 0), 8.0)
+	apply_settings()
 
 
+## Aplica el perfil de calidad / los ajustes gráficos individuales.
 func apply_settings() -> void:
-	sun.shadow_enabled = SaveManager.settings.get("shadows", true)
+	var s: Dictionary = SaveManager.settings
+	var sq := int(s.get("shadow_quality", 2))
+	sun.shadow_enabled = sq > 0
+	sun.directional_shadow_max_distance = [0.0, 45.0, 70.0, 110.0][sq]
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if sq < 3 else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	sun.shadow_blur = 1.5 if sq < 3 else 1.0
+	var q := int(s.get("quality", 2))
+	env.ssao_enabled = q >= 1
+	var gi := int(s.get("gi", 1))
+	env.ssil_enabled = gi >= 1
+	env.sdfgi_enabled = gi >= 2
+	env.ssr_enabled = bool(s.get("reflections", true))
+	env.volumetric_fog_enabled = bool(s.get("volumetric_fog", true))
+	var fx := float(s.get("effects_intensity", 1.0))
+	env.glow_intensity = 0.55 * fx
+	env.glow_enabled = fx > 0.01
+	_fx = fx
 
 
 func _build_clouds() -> void:
@@ -180,5 +217,6 @@ func _process(delta: float) -> void:
 		var fp := follow.global_position
 		bubbles.global_position = fp
 		fireflies.global_position = fp
-	bubbles.amount_ratio = 0.15 + 0.85 * v
-	fireflies.amount_ratio = (1.0 - day) * v
+	bubbles.amount_ratio = (0.15 + 0.85 * v) * _fx
+	fireflies.amount_ratio = (1.0 - day) * v * _fx
+	env.volumetric_fog_albedo = pal.hor.lerp(Color(1, 1, 1), 0.5)

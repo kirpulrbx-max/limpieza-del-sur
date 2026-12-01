@@ -54,3 +54,23 @@ real Vulkan (`--autotest`, capturas de pantalla).
 - El contenido de la Isla Laguna (Coral Aéreo, Medusas) existe y es funcional, pero el
   tramo final de la progresión necesita más contenido y ajuste fino con jugadores reales.
 - La música es un pad generativo sencillo; podría ampliarse con capas según el bioma.
+
+---
+
+# Iteración 2 — Renovación visual, interfaz y sistema de objetos
+
+Ver también [AUDITORIA.md](AUDITORIA.md) y [OBJETOS.md](OBJETOS.md).
+
+| Etapa | Contenido | Estado |
+|---|---|---|
+| 1. Auditoría | Informe de estado y lista de mejoras; copia de seguridad (`backup-antes-rediseno-aaa`) | ✅ |
+| 2. Assets | 15 modelos y 2 texturas CC0 de Poly Haven y ambientCG, con autor, URL y fecha en ASSET_LICENSES.md | ✅ |
+| 3. Materiales | PBR de los modelos (albedo, normal, ARM), variantes de marchitamiento compartidas, cristal, metal pulido y emisivos | ✅ |
+| 4. Iluminación | ACES, SSAO, SSIL, SSR, SDFGI (Ultra), niebla volumétrica, sombras por perfil | ✅ |
+| 5. Agua y vegetación | Shader de cascada con flujo y espuma, canal de cristal, neblina; vegetación real con LOD | ✅ |
+| 6. Isla principal | Cascada al vacío, pabellón de cristal con jardín, rocas y vegetación compuestas por zonas | ✅ |
+| 7. Interfaz | Menú principal, HUD, ajustes con 5 pestañas, inventario con arrastrar y soltar, fabricación, iconos 3D | ✅ |
+| 8. Optimización | Perfiles Baja/Media/Alta/Ultra, LOD por distancia, iconos renderizados una sola vez, materiales cacheados | ✅ |
+| 9. Pruebas | 167 comprobaciones headless + partida automatizada con render real (0 fallos) | ✅ |
+
+Pendiente: medir rendimiento en GPU real y ampliar el catálogo (más herramientas, máquinas y criaturas) sobre la arquitectura ya creada.

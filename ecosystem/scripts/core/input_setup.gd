@@ -71,3 +71,15 @@ static func key_name(action: String) -> String:
 		if ev is InputEventKey:
 			return OS.get_keycode_string((ev as InputEventKey).physical_keycode)
 	return "—"
+
+
+## Restaura las teclas por defecto de todas las acciones reasignables.
+static func reset_defaults() -> void:
+	for action in KEYS:
+		if not InputMap.has_action(action):
+			continue
+		InputMap.action_erase_events(action)
+		for k in KEYS[action]:
+			var ev := InputEventKey.new()
+			ev.physical_keycode = k
+			InputMap.action_add_event(action, ev)

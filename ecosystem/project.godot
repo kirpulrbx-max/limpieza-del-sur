@@ -16,6 +16,7 @@ Inventory="*res://scripts/autoload/inventory.gd"
 GameState="*res://scripts/autoload/game_state.gd"
 Audio="*res://scripts/autoload/audio_manager.gd"
 SaveManager="*res://scripts/autoload/save_manager.gd"
+Icons="*res://scripts/autoload/icon_renderer.gd"
 
 [display]
 

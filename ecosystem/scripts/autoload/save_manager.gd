@@ -136,6 +136,28 @@ func load_game(apply_offline := true) -> bool:
 	return true
 
 
+func has_backup() -> bool:
+	return FileAccess.file_exists(_backup_path())
+
+
+func restore_backup() -> void:
+	if has_backup():
+		DirAccess.copy_absolute(ProjectSettings.globalize_path(_backup_path()), ProjectSettings.globalize_path(save_path))
+
+
+## Resumen de la partida guardada para el diálogo de carga.
+func save_info() -> Dictionary:
+	var d := _read(save_path)
+	if d.is_empty():
+		return {}
+	var st: Dictionary = d.state
+	return {
+		"date": Time.get_datetime_string_from_unix_time(int(d.get("timestamp", 0)), true),
+		"level": int(st.get("eco_level", 1)), "plants": st.get("plants", []).size(),
+		"playtime": float(st.get("lifetime", {}).get("playtime", 0.0)), "ecos": float(st.get("ecos", 0.0)),
+	}
+
+
 func delete_save() -> void:
 	for p in [save_path, _backup_path()]:
 		if FileAccess.file_exists(p):

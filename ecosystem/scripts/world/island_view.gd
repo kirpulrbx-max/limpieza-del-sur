@@ -267,7 +267,7 @@ func _build_grass() -> void:
 		var a := rng.randf() * TAU
 		var r := sqrt(rng.randf()) * (layout.edge_radius(a) - 0.5)
 		var p := Vector2(cos(a), sin(a)) * r
-		if layout.is_in_pond(p.x, p.y, 0.15):
+		if layout.is_in_pond(p.x, p.y, 0.15) or layout.is_blocked(p, 0.2):
 			continue
 		var blocked := false
 		for q in avoid:
@@ -348,7 +348,7 @@ func _build_decor() -> void:
 			var a := rng.randf() * TAU
 			var band := rng.randf_range(0.72, 0.93) if is_rock else rng.randf_range(0.25, 0.9)
 			var p := Vector2(cos(a), sin(a)) * layout.edge_radius(a) * band
-			if layout.is_in_pond(p.x, p.y, 1.2):
+			if layout.is_in_pond(p.x, p.y, 1.2) or layout.is_blocked(p, 1.0):
 				continue
 			var ok := true
 			for q in plots:

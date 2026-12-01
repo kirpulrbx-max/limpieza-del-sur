@@ -22,7 +22,7 @@ plantas se marchitan, la fauna desaparece y la producción cae.
    ```
 
 No hay dependencias de código. Las plantas, la decoración y el detalle del terreno usan
-modelos y texturas CC0 de Poly Haven y ambientCG (ver [assets/CREDITOS.md](assets/CREDITOS.md));
+modelos y texturas CC0 de Poly Haven y ambientCG (ver [ASSET_LICENSES.md](ASSET_LICENSES.md));
 el resto (islas, estructuras, efectos, iconos y audio) se genera por código.
 
 ## Controles
@@ -31,11 +31,13 @@ el resto (islas, estructuras, efectos, iconos y audio) se genera por código.
 |---|---|
 | WASD / flechas | Moverse · **Mayús** correr · **Espacio** saltar |
 | Ratón | Mirar |
-| **E** / clic izquierdo | Interactuar: recoger agua (mantener), extraer luz de cristales (mantener), recoger fenómenos, plantar, regar, cosechar floraciones |
+| **E** / clic izquierdo | Interactuar: recoger agua (mantener), extraer luz de cristales (mantener), recoger fenómenos y objetos, plantar, regar, cosechar floraciones, encender/apagar máquinas |
+| **1-6** / **F** | Seleccionar ranura de la barra rápida / usar el objeto seleccionado sobre lo que miras |
+| **I** | Inventario (arrastrar y soltar, asignar a la barra rápida) |
 | **Q** / rueda | Cambiar la especie de semilla |
 | Mantener **X** | Arrancar planta / desmantelar estructura |
 | **B** | Modo construcción (clic colocar, **R** rotar, rueda cambiar, clic derecho salir) |
-| **Tab** / **I** | Menú (mejoras, tecnología, construcción, especies, inventario, objetivos, mapa, estadísticas, renacimiento, ajustes, sistema) |
+| **Tab** | Menú (mejoras, tecnología, construcción, especies, inventario, objetivos, mapa, estadísticas, renacimiento, ajustes, sistema) |
 | **M** | Mapa |
 | **Esc** | Menú de sistema / salir del modo construcción |
 | **F5 / F9** | Guardado / carga rápida · **F1** ocultar HUD |
@@ -79,7 +81,8 @@ ecosystem/
 (diccionarios serializables) y `EcosystemSim.step()` lo hace avanzar sin depender de
 nodos. Por eso el mismo código sirve para el juego en tiempo real, el progreso offline y
 las pruebas. Las escenas 3D y la interfaz solo leen el estado y escuchan sus señales.
-Detalles en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
+Detalles en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md), catálogo de objetos y recetas en
+[docs/OBJETOS.md](docs/OBJETOS.md) y auditoría visual en [docs/AUDITORIA.md](docs/AUDITORIA.md).
 
 ## Pruebas
 

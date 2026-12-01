@@ -6,7 +6,7 @@ const MAP_SCRIPT := preload("res://scripts/ui/map_view.gd")
 
 const TABS := [
 	["upgrades", "Mejoras"], ["tech", "Tecnología"], ["build", "Construcción"], ["species", "Especies"],
-	["inventory", "Inventario"], ["missions", "Objetivos"], ["map", "Mapa"], ["stats", "Estadísticas"],
+	["inventory", "Inventario"], ["crafting", "Fabricación"], ["missions", "Objetivos"], ["map", "Mapa"], ["stats", "Estadísticas"],
 	["rebirth", "Renacimiento"], ["settings", "Ajustes"], ["system", "Sistema"],
 ]
 
@@ -25,10 +25,10 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var shade := ColorRect.new()
-	shade.color = Color(0.0, 0.12, 0.25, 0.35)
+	shade.color = Color(0.0, 0.05, 0.04, 0.45)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(shade)
-	var win := Aero.panel(Color(0.05, 0.3, 0.5, 0.82), 22)
+	var win := Aero.panel(Color(0.03, 0.17, 0.13, 0.72), 22)
 	win.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	win.offset_left = 70
 	win.offset_right = -70
@@ -65,6 +65,7 @@ func _ready() -> void:
 	_content = Aero.vbox(8)
 	_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_scroll.add_child(_content)
+	Inventory.changed.connect(func(): _dirty = _dirty or current_tab in ["inventory", "crafting"])
 	for sig in [GameState.upgrade_bought, GameState.tech_unlocked, GameState.structure_added, GameState.structure_removed,
 			GameState.fauna_changed, GameState.mission_completed, GameState.world_reset, GameState.level_up]:
 		sig.connect(func(_a = null, _b = null): _dirty = true)
@@ -111,6 +112,8 @@ func _rebuild() -> void:
 			_build_species()
 		"inventory":
 			_build_inventory()
+		"crafting":
+			_build_crafting()
 		"missions":
 			_build_missions()
 		"map":
@@ -138,7 +141,7 @@ func _section(text: String) -> void:
 
 ## Fila con título, descripción, información dinámica y botón de acción.
 func _row(title: String, desc: String, info_fn: Callable, btn_text: String, check_fn: Callable, action: Callable, icon := "") -> void:
-	var p := Aero.panel(Color(0.08, 0.38, 0.58, 0.55), 14)
+	var p := Aero.panel(Color(0.03, 0.17, 0.13, 0.72), 14)
 	var row := Aero.hbox(12)
 	p.add_child(row)
 	if icon != "":
@@ -242,7 +245,7 @@ func _build_tech() -> void:
 				tree.draw_circle(b, 4.0, c))
 	for t in DB.techs:
 		var id: StringName = t.id
-		var p := Aero.panel(Color(0.08, 0.38, 0.58, 0.8), 12)
+		var p := Aero.panel(Color(0.03, 0.17, 0.13, 0.72), 12)
 		p.position = Vector2(t.tier * gx, t.row * gy)
 		p.custom_minimum_size = Vector2(node_w, node_h)
 		p.size = Vector2(node_w, node_h)
@@ -339,46 +342,160 @@ func _build_species() -> void:
 
 
 func _build_inventory() -> void:
-	_section("Recursos")
+	var top := Aero.hbox(18)
+	_content.add_child(top)
+	var left := Aero.vbox(8)
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(left)
+	left.add_child(Aero.label("OBJETOS  ·  arrastra para ordenar o a la barra rápida", 15, Aero.ACCENT, true))
 	var grid := GridContainer.new()
-	grid.columns = 4
-	grid.add_theme_constant_override("h_separation", 14)
-	grid.add_theme_constant_override("v_separation", 10)
+	grid.columns = 8
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 8)
+	left.add_child(grid)
+	var details := Aero.panel(Color(0.02, 0.15, 0.12, 0.72), 16)
+	details.custom_minimum_size = Vector2(330, 0)
+	details.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	top.add_child(details)
+	var dcol := Aero.vbox(8)
+	details.add_child(Aero.margin(dcol, 6))
+	var d_icon := ItemIcon.new("", 110)
+	d_icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var d_name := Aero.label("Selecciona un objeto", 20, Aero.TEXT, true)
+	var d_rarity := Aero.label("", 14, Aero.TEXT_DIM, true)
+	var d_desc := Aero.label("", 14, Aero.TEXT_DIM)
+	d_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	d_desc.custom_minimum_size.x = 300
+	var d_use := Aero.button("Asignar a la barra rápida", Callable(), 0)
+	dcol.add_child(d_icon)
+	dcol.add_child(d_name)
+	dcol.add_child(d_rarity)
+	dcol.add_child(d_desc)
+	dcol.add_child(d_use)
+	var selected := {"id": ""}
+	var show := func(id: String):
+		selected.id = id
+		var d := DB.item(StringName(id))
+		d_icon.set_item(id)
+		if d:
+			d_name.text = d.display_name
+			d_rarity.text = "%s · %s · tienes %d" % [Inventory.rarity_name(d.rarity), {"material": "Material", "consumable": "Consumible", "seed": "Semilla", "collectible": "Coleccionable"}.get(String(d.category), ""), Inventory.count(id)]
+			d_rarity.add_theme_color_override("font_color", Inventory.rarity_color(d.rarity))
+			d_desc.text = d.description
+		d_use.visible = d != null
+	d_use.visible = false
+	d_use.pressed.connect(func():
+		if selected.id == "":
+			return
+		var slot := Inventory.hotbar.find("")
+		Inventory.set_hotbar(slot if slot >= 0 else Inventory.selected, selected.id)
+		_dirty = true)
+	for i in Inventory.slots.size():
+		var cell := InvCell.new()
+		cell.index = i
+		cell.on_select = show
+		grid.add_child(cell)
+	_section("Barra rápida (teclas 1-6, F para usar)")
+	var hb := Aero.hbox(8)
+	for i in Inventory.HOTBAR_SIZE:
+		var hc := HotbarCell.new()
+		hc.index = i
+		hb.add_child(hc)
+	_content.add_child(hb)
+	_section("Recursos del ecosistema")
+	var rgrid := GridContainer.new()
+	rgrid.columns = 4
+	rgrid.add_theme_constant_override("h_separation", 14)
+	rgrid.add_theme_constant_override("v_separation", 10)
 	for k in Economy.RESOURCES:
-		var p := Aero.panel(Color(0.08, 0.38, 0.58, 0.55), 14)
-		p.custom_minimum_size = Vector2(240, 0)
+		var p := Aero.panel(Color(0.02, 0.15, 0.12, 0.6), 14)
+		p.custom_minimum_size = Vector2(230, 0)
 		var row := Aero.hbox(10)
-		row.add_child(ResIcon.new(k, 40))
+		row.add_child(ResIcon.new(k, 34))
 		var col := Aero.vbox(0)
-		col.add_child(Aero.label(Economy.NAMES[k], 15, Aero.TEXT_DIM))
-		var amt := Aero.label("", 20, Aero.TEXT, true)
+		col.add_child(Aero.label(Economy.NAMES[k], 14, Aero.TEXT_DIM))
+		var amt := Aero.label("", 18, Aero.TEXT, true)
 		col.add_child(amt)
-		var rate := Aero.label("", 13, Aero.TEXT_DIM)
-		col.add_child(rate)
 		row.add_child(col)
 		p.add_child(row)
-		grid.add_child(p)
+		rgrid.add_child(p)
 		_refreshers.append(func():
 			var c := GameState.cap(k)
-			amt.text = NumFmt.fmt(GameState.res[k]) + ("" if is_inf(c) else " / " + NumFmt.fmt(c))
-			rate.text = "Producción %s · Consumo %s" % [NumFmt.fmt(GameState.gross.get(k, 0.0)), NumFmt.fmt(GameState.usage.get(k, 0.0))])
-	_content.add_child(grid)
-	_section("Recolector Aero (herramienta)")
+			amt.text = NumFmt.fmt(GameState.res[k]) + ("" if is_inf(c) else " / " + NumFmt.fmt(c)))
+	_content.add_child(rgrid)
 	_content.add_child(_kv_grid([
-		["Potencia por recolección", "x%s" % NumFmt.fmt(GameState.tool_power())],
-		["Radio del imán", "%s m" % NumFmt.fmt(GameState.magnet_radius())],
-		["Alcance", "%s m" % NumFmt.fmt(GameState.reach())],
-		["Semilla seleccionada", DB.plant(GameState.selected_species).display_name],
-	]))
-	_section("Ecosistema")
-	var pairs := []
-	for d in DB.plants:
-		pairs.append([d.display_name, "%d" % GameState.species_count(String(d.id))])
-	for sd in DB.structures:
-		pairs.append([sd.display_name, "%d" % GameState.structure_count(String(sd.id))])
-	for fd in DB.fauna:
-		pairs.append([fd.display_name, NumFmt.fmt(GameState.fauna.get(String(fd.id), 0.0))])
-	_content.add_child(_kv_grid(pairs, 3))
+		["Capacidad del inventario", "%d casillas (+6 por nivel de Depósitos de cristal)" % Inventory.capacity()],
+		["Recolector: potencia / imán / alcance", "x%s · %s m · %s m" % [NumFmt.fmt(GameState.tool_power()), NumFmt.fmt(GameState.magnet_radius()), NumFmt.fmt(GameState.reach())]],
+	], 1))
+
+
+func _build_crafting() -> void:
+	_section("Fabricación")
+	var info := Aero.label("Combina recursos para crear objetos. La fabricación consume luz almacenada como energía y continúa aunque cierres el menú (y durante el progreso offline).", 14, Aero.TEXT_DIM)
+	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_content.add_child(info)
+	var qp := Aero.panel(Color(0.02, 0.15, 0.12, 0.7), 14)
+	var qrow := Aero.hbox(12)
+	qp.add_child(qrow)
+	var qlabel := Aero.label("", 15, Aero.TEXT, true)
+	qlabel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	qrow.add_child(qlabel)
+	var qbar := Aero.bar(Aero.CYAN, 10)
+	qbar.custom_minimum_size.x = 260
+	qbar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	qrow.add_child(qbar)
+	_content.add_child(qp)
+	_refreshers.append(func():
+		if Inventory.queue.is_empty():
+			qlabel.text = "Cola de fabricación vacía"
+			qbar.value = 0.0
+		else:
+			var names: PackedStringArray = []
+			for q in Inventory.queue:
+				names.append(DB.item(DB.recipe(StringName(q.recipe)).result).display_name)
+			qlabel.text = "Fabricando: " + "  →  ".join(names)
+			qbar.value = Inventory.job_progress())
+	for r in DB.recipes:
+		var rid: StringName = r.id
+		var res_def := DB.item(r.result)
+		var p := Aero.panel(Color(0.02, 0.15, 0.12, 0.6), 14)
+		var row := Aero.hbox(14)
+		p.add_child(row)
+		row.add_child(ItemIcon.new(String(r.result), 64))
+		var col := Aero.vbox(2)
+		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var t := Aero.label("%d × %s" % [r.result_amount, res_def.display_name], 17, Inventory.rarity_color(res_def.rarity), true)
+		col.add_child(t)
+		var d := Aero.label(res_def.description, 13, Aero.TEXT_DIM)
+		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		col.add_child(d)
+		var ing := Aero.hbox(10)
+		for k in r.ingredients:
+			var chip := Aero.hbox(4)
+			if k.begins_with("item:"):
+				chip.add_child(ItemIcon.new(k.substr(5), 26))
+			else:
+				chip.add_child(ResIcon.new(k, 22))
+			var have := Inventory.count(k.substr(5)) if k.begins_with("item:") else int(GameState.res.get(k, 0.0))
+			var lbl := Aero.label("%s %s (%d)" % [NumFmt.fmt(r.ingredients[k]), Economy.display_name(k), have], 13, Aero.GOOD if have >= r.ingredients[k] else Aero.WARN)
+			chip.add_child(lbl)
+			ing.add_child(chip)
+		col.add_child(ing)
+		col.add_child(Aero.label("Tiempo %ds · Energía %s luz%s" % [int(r.time), NumFmt.fmt(r.energy), "  ·  requiere " + DB.tech(r.unlock_tech).display_name if r.unlock_tech != &"" and not GameState.has_tech(r.unlock_tech) else ""], 12, Aero.TEXT_DIM))
+		row.add_child(col)
+		var b := Aero.button("Fabricar", func():
+			if Inventory.craft(rid):
+				Audio.play("build")
+			else:
+				Audio.play("error")
+			_dirty = true, 150)
+		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(b)
+		_content.add_child(p)
+		_refreshers.append(func():
+			var err := Inventory.craft_check(rid)
+			b.disabled = err != ""
+			b.tooltip_text = err)
 
 
 func _build_missions() -> void:
@@ -520,28 +637,8 @@ func _option(label_text: String, key: String, values: Array, names: Array) -> vo
 
 
 func _build_settings() -> void:
-	_section("Controles")
-	_slider("Sensibilidad del ratón", "mouse_sensitivity", 0.0005, 0.006, 0.0001, func(v): return "%d" % int(v * 10000))
-	_check("Invertir eje vertical", "invert_y")
-	_slider("Campo de visión", "fov", 60.0, 100.0, 1.0, func(v): return "%d°" % int(v))
-	_section("Audio")
-	_slider("Volumen general", "master_volume", 0.0, 1.0, 0.01, func(v): return NumFmt.pct(v))
-	_slider("Música y ambiente", "music_volume", 0.0, 1.0, 0.01, func(v): return NumFmt.pct(v))
-	_slider("Efectos", "sfx_volume", 0.0, 1.0, 0.01, func(v): return NumFmt.pct(v))
-	_section("Gráficos")
-	_check("Pantalla completa", "fullscreen")
-	_check("Sombras", "shadows", func(): hud.world.env_ctrl.apply_settings())
-	_slider("Densidad de hierba (se aplica al reconstruir islas)", "grass_density", 0.2, 1.5, 0.1, func(v): return "x%.1f" % v)
-	_content.add_child(Aero.button("Aplicar densidad de hierba ahora", func():
-		for iv in hud.world.islands.values():
-			iv.rebuild()
-		hud.world.rebuild_from_state(), 300))
-	_check("Mostrar FPS", "show_fps")
-	_section("Progreso")
-	_check("Progreso offline activado", "offline_enabled")
-	_option("Tiempo offline máximo", "offline_hours", [1, 2, 4, 8, 12, 24], ["1 hora", "2 horas", "4 horas", "8 horas", "12 horas", "24 horas"])
-	_option("Autoguardado", "autosave_seconds", [15, 30, 60, 120], ["Cada 15 s", "Cada 30 s", "Cada 60 s", "Cada 2 min"])
-	_content.add_child(Aero.label("Eficiencia offline actual: %s · Máximo efectivo: %s h" % [NumFmt.pct(GameState.offline_efficiency()), NumFmt.fmt(GameState.offline_max_hours())], 14, Aero.TEXT_DIM))
+	visible = false
+	hud.open_settings()
 
 
 func _build_system() -> void:
@@ -573,3 +670,107 @@ func _build_system() -> void:
 		["B", "Modo construcción (R rotar, rueda cambiar, clic derecho salir)"],
 		["Tab / I", "Menú"], ["M", "Mapa"], ["Esc", "Sistema / salir del modo construcción"], ["F5 / F9", "Guardado / carga rápida"], ["F1", "Ocultar HUD"],
 	], 1))
+
+
+# ======================================================================================
+# Casillas del inventario con arrastrar y soltar
+# ======================================================================================
+
+class InvCell extends Control:
+	var index := 0
+	var on_select: Callable
+	var _icon: ItemIcon
+
+	func _init() -> void:
+		custom_minimum_size = Vector2(70, 70)
+		mouse_filter = Control.MOUSE_FILTER_STOP
+		_icon = ItemIcon.new("", 56)
+		_icon.position = Vector2(7, 5)
+		add_child(_icon)
+
+	func _ready() -> void:
+		mouse_entered.connect(func(): queue_redraw())
+		mouse_exited.connect(func(): queue_redraw())
+		Inventory.changed.connect(_refresh)
+		_refresh()
+
+	func _refresh() -> void:
+		if not is_inside_tree():
+			return
+		var s: Dictionary = Inventory.slots[index] if index < Inventory.slots.size() else {}
+		_icon.set_item(s.get("id", ""))
+		var d := DB.item(StringName(s.get("id", ""))) if not s.is_empty() else null
+		tooltip_text = "" if d == null else "%s (%s)\n%s" % [d.display_name, Inventory.rarity_name(d.rarity), d.description]
+		queue_redraw()
+
+	func _draw() -> void:
+		var s: Dictionary = Inventory.slots[index] if index < Inventory.slots.size() else {}
+		var edge := Aero.EDGE
+		if not s.is_empty():
+			edge = Color(Inventory.rarity_color(DB.item(StringName(s.id)).rarity), 0.75)
+		var hover := get_global_rect().has_point(get_global_mouse_position())
+		draw_style_box(Aero.flat(Color(0.01, 0.1, 0.08, 0.85 if hover else 0.7), edge, 10, 2 if hover else 1, 0), Rect2(Vector2.ZERO, size))
+		if not s.is_empty():
+			draw_string(get_theme_default_font(), Vector2(size.x - 30, size.y - 6), str(s.count), HORIZONTAL_ALIGNMENT_RIGHT, 26, 13, Color(1, 1, 1))
+
+	func _gui_input(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			var s: Dictionary = Inventory.slots[index]
+			if not s.is_empty() and on_select.is_valid():
+				on_select.call(String(s.id))
+
+	func _get_drag_data(_pos: Vector2) -> Variant:
+		var s: Dictionary = Inventory.slots[index]
+		if s.is_empty():
+			return null
+		var prev := ItemIcon.new(String(s.id), 56)
+		set_drag_preview(prev)
+		return {"from": index, "id": String(s.id)}
+
+	func _can_drop_data(_pos: Vector2, data: Variant) -> bool:
+		return typeof(data) == TYPE_DICTIONARY and data.has("from")
+
+	func _drop_data(_pos: Vector2, data: Variant) -> void:
+		Inventory.move(int(data.from), index)
+		Audio.play("click")
+
+
+class HotbarCell extends Control:
+	var index := 0
+	var _icon: ItemIcon
+
+	func _init() -> void:
+		custom_minimum_size = Vector2(70, 70)
+		mouse_filter = Control.MOUSE_FILTER_STOP
+		_icon = ItemIcon.new("", 56)
+		_icon.position = Vector2(7, 5)
+		add_child(_icon)
+
+	func _ready() -> void:
+		Inventory.changed.connect(_refresh)
+		_refresh()
+
+	func _refresh() -> void:
+		if is_inside_tree():
+			_icon.set_item(Inventory.hotbar[index])
+			queue_redraw()
+
+	func _draw() -> void:
+		var sel := Inventory.selected == index
+		draw_style_box(Aero.flat(Color(0.01, 0.1, 0.08, 0.8), Color(0.75, 1.0, 0.85) if sel else Aero.EDGE, 12, 2 if sel else 1, 0), Rect2(Vector2.ZERO, size))
+		draw_string(get_theme_default_font(), Vector2(6, 16), str(index + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 1, 1, 0.75))
+
+	func _gui_input(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
+			Inventory.hotbar[index] = ""
+			Inventory.changed.emit()
+		elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			Inventory.selected = index
+			Inventory.changed.emit()
+
+	func _can_drop_data(_pos: Vector2, data: Variant) -> bool:
+		return typeof(data) == TYPE_DICTIONARY and data.has("id")
+
+	func _drop_data(_pos: Vector2, data: Variant) -> void:
+		Inventory.set_hotbar(index, String(data.id))
+		Audio.play("click")

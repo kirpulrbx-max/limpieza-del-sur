@@ -12,6 +12,8 @@ var _drone_target := Vector3.ZERO
 var _drone_busy := 0.0
 var _t := 0.0
 var _beam: MeshInstance3D
+var _status: MeshInstance3D
+var _jet: GPUParticles3D
 
 
 func setup(type: StringName, d: Dictionary = {}, is_ghost := false) -> void:
@@ -31,6 +33,16 @@ func setup(type: StringName, d: Dictionary = {}, is_ghost := false) -> void:
 			_build_collector()
 		&"nest":
 			_build_nest()
+		&"lamp":
+			_build_lamp()
+		&"bench":
+			_build_bench()
+		&"fountain":
+			_build_fountain()
+		&"composter":
+			_build_composter()
+	if not ghost and def.switchable:
+		_status = ProcMesh.add(self, ProcMesh.sphere(0.07, 8), ProcMesh.neon(Color(0.4, 1.0, 0.6), 2.5), Vector3(def.footprint * 0.55, 0.45, 0), Vector3.ONE, Vector3.ZERO, false)
 	if not ghost:
 		var body := StaticBody3D.new()
 		body.collision_layer = 1
@@ -57,6 +69,15 @@ func set_ghost_valid(valid: bool) -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	if not ghost and _status:
+		var on := is_on()
+		_status.material_override = ProcMesh.neon(Color(0.4, 1.0, 0.6) if on else Color(1.0, 0.35, 0.3), 2.5 if on else 1.5)
+		if float(data.get("boost", 0.0)) > 0.0:
+			_status.material_override = ProcMesh.neon(Color(0.4, 0.9, 1.0), 4.0)
+		if not on:
+			return
+	if _jet:
+		_jet.emitting = true
 	for i in _spin.size():
 		_spin[i].rotate_y(delta * (0.8 + i * 0.6) * (1 if i % 2 == 0 else -1))
 	if _bob:
@@ -72,10 +93,23 @@ func _process(delta: float) -> void:
 # Interacción
 # --------------------------------------------------------------------------------------
 
+func is_on() -> bool:
+	return bool(data.get("on", true))
+
+
 func get_prompt() -> String:
 	var parts: PackedStringArray = []
 	for k in def.produce:
-		parts.append("+%s %s/s" % [NumFmt.fmt(def.produce[k] * GameState.struct_mult()), Economy.NAMES[k]])
+		if k.begins_with("item:"):
+			parts.append("1 %s cada %ds" % [Economy.display_name(k), int(round(1.0 / def.produce[k]))])
+		else:
+			parts.append("+%s %s/s" % [NumFmt.fmt(def.produce[k] * GameState.struct_mult()), Economy.NAMES[k]])
+	if def.biodiversity > 0.0:
+		parts.append("+%s biodiversidad" % NumFmt.fmt(def.biodiversity))
+	if float(data.get("boost", 0.0)) > 0.0:
+		parts.append("NÚCLEO x2 (%ds)" % int(data.boost))
+	if def.switchable:
+		return "[E] %s %s · %s" % ["Apagar" if is_on() else "Encender", def.display_name, ", ".join(parts)]
 	if def.fauna_capacity > 0.0:
 		parts.append("+%s hábitat" % NumFmt.fmt(def.fauna_capacity))
 	if def.model == &"seeder":
@@ -90,7 +124,10 @@ func get_remove_prompt() -> String:
 
 
 func interact(_player: Node, _hit: Vector3) -> void:
-	pass
+	if def.switchable and not data.is_empty():
+		data["on"] = not is_on()
+		Audio.play("click" if is_on() else "pop", 1.0 if is_on() else 0.7)
+		GameState.resources_changed.emit()
 
 
 func remove_action() -> void:
@@ -213,3 +250,68 @@ func _build_nest() -> void:
 	_bob.set_meta("base_y", 0.9)
 	add_child(_bob)
 	ProcMesh.add(_bob, ProcMesh.sphere(0.15, 12), ProcMesh.neon(Color(0.7, 1.0, 0.85), 3.0))
+
+
+func _build_lamp() -> void:
+	ProcMesh.add(self, ProcMesh.cylinder(0.25, 0.3, 0.12, 16), ProcMesh.white(), Vector3(0, 0.06, 0))
+	ProcMesh.add(self, ProcMesh.cylinder(0.04, 0.06, 2.6, 12), ProcMesh.chrome(), Vector3(0, 1.35, 0))
+	ProcMesh.add(self, ProcMesh.torus(0.2, 0.24, 24), ProcMesh.white(), Vector3(0, 2.62, 0))
+	ProcMesh.add(self, ProcMesh.sphere(0.22, 20), ProcMesh.glass(Color(0.75, 1.0, 1.0, 0.25), 1.2, 0.8), Vector3(0, 2.8, 0), Vector3.ONE, Vector3.ZERO, false)
+	_bob = Node3D.new()
+	_bob.position = Vector3(0, 2.8, 0)
+	_bob.set_meta("base_y", 2.8)
+	add_child(_bob)
+	ProcMesh.add(_bob, ProcMesh.sphere(0.09, 10), ProcMesh.neon(Color(0.7, 1.0, 0.9), 4.0), Vector3.ZERO, Vector3.ONE, Vector3.ZERO, false)
+	if not ghost:
+		var l := OmniLight3D.new()
+		l.light_color = Color(0.7, 1.0, 0.9)
+		l.omni_range = 7.0
+		l.light_energy = 1.2
+		l.position = Vector3(0, 2.7, 0)
+		add_child(l)
+
+
+func _build_bench() -> void:
+	var b := AssetLib.instance("painted_wooden_bench", 0.85)
+	if b:
+		add_child(b)
+	else:
+		var box := BoxMesh.new()
+		box.size = Vector3(1.6, 0.08, 0.45)
+		ProcMesh.add(self, box, ProcMesh.gloss(Color(0.6, 0.42, 0.28), 0.6), Vector3(0, 0.45, 0))
+
+
+func _build_fountain() -> void:
+	ProcMesh.add(self, ProcMesh.cylinder(1.1, 1.2, 0.35, 32), ProcMesh.white(), Vector3(0, 0.17, 0))
+	ProcMesh.add(self, ProcMesh.cylinder(1.0, 1.0, 0.05, 32), ProcMesh.glass(Color(0.3, 0.8, 1.0, 0.55), 0.6, 0.4), Vector3(0, 0.33, 0), Vector3.ONE, Vector3.ZERO, false)
+	ProcMesh.add(self, ProcMesh.cylinder(0.12, 0.2, 1.1, 16), ProcMesh.chrome(), Vector3(0, 0.8, 0))
+	ProcMesh.add(self, ProcMesh.cylinder(0.55, 0.15, 0.2, 24), ProcMesh.glass(Color(0.8, 1.0, 1.0, 0.3), 0.6, 0.8), Vector3(0, 1.4, 0), Vector3.ONE, Vector3.ZERO, false)
+	_jet = GPUParticles3D.new()
+	_jet.amount = 60
+	_jet.lifetime = 1.4
+	_jet.emitting = not ghost
+	var pm := ParticleProcessMaterial.new()
+	pm.direction = Vector3.UP
+	pm.spread = 14.0
+	pm.initial_velocity_min = 2.6
+	pm.initial_velocity_max = 3.2
+	pm.gravity = Vector3(0, -6.0, 0)
+	pm.scale_min = 0.5
+	pm.scale_max = 1.0
+	_jet.process_material = pm
+	_jet.draw_pass_1 = ProcMesh.sphere(0.04, 6)
+	_jet.material_override = ProcMesh.glass(Color(0.6, 0.95, 1.0, 0.5), 1.4, 0.4)
+	_jet.position = Vector3(0, 1.5, 0)
+	add_child(_jet)
+
+
+func _build_composter() -> void:
+	_base(0.65)
+	ProcMesh.add(self, ProcMesh.cylinder(0.55, 0.6, 1.0, 8), ProcMesh.gloss(Color(0.3, 0.62, 0.4), 0.35), Vector3(0, 0.8, 0))
+	ProcMesh.add(self, ProcMesh.cylinder(0.5, 0.5, 0.9, 8), ProcMesh.glass(Color(0.7, 1.0, 0.8, 0.2), 0.5, 0.6), Vector3(0, 0.8, 0), Vector3(1.12, 1.0, 1.12), Vector3.ZERO, false)
+	var lid := Node3D.new()
+	lid.position = Vector3(0, 1.35, 0)
+	add_child(lid)
+	ProcMesh.add(lid, ProcMesh.cylinder(0.25, 0.62, 0.2, 8), ProcMesh.white())
+	ProcMesh.add(lid, ProcMesh.torus(0.35, 0.4, 8), ProcMesh.neon(Color(0.5, 1.0, 0.5), 2.5), Vector3(0, 0.12, 0))
+	_spin.append(lid)

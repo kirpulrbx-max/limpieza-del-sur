@@ -7,7 +7,7 @@ extends PanelContainer
 
 func _draw() -> void:
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(1, 1, 1, gloss)
+	sb.bg_color = Color(0.8, 1.0, 0.9, gloss * 0.45)
 	var r := 14
 	var style := get_theme_stylebox("panel")
 	if style is StyleBoxFlat:

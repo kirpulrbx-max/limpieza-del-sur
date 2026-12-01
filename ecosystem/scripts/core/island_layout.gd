@@ -69,7 +69,7 @@ func plot_positions(count: int) -> Array[Vector2]:
 		for i in slots:
 			var a := offset + TAU * i / slots
 			var p := Vector2(cos(a), sin(a)) * r
-			if is_in_pond(p.x, p.y, 1.8):
+			if is_in_pond(p.x, p.y, 1.8) or is_blocked(p, 1.0):
 				continue
 			if r > edge_radius(a) - 1.8:
 				continue
@@ -90,3 +90,31 @@ func crystal_positions() -> Array[Vector2]:
 		var rr := edge_radius(a) * rng.randf_range(0.82, 0.9)
 		out.append(Vector2(cos(a), sin(a)) * rr)
 	return out
+
+
+## Elementos fijos de la Isla Origen (pabellón y canal de la cascada) que bloquean
+## la construcción, la hierba y la decoración.
+const PAVILION_ANGLE := -0.6109
+const WATERFALL_ANGLE := 3.578
+
+
+func landmark_blockers() -> Array:
+	if def.id != &"origin":
+		return []
+	var out := []
+	var a := PAVILION_ANGLE
+	out.append([Vector2(cos(a), sin(a)) * edge_radius(a) * 0.86, 2.5])
+	var w := WATERFALL_ANGLE
+	var start := def.pond_offset + Vector2(cos(w), sin(w)) * def.pond_radius * 0.95
+	var end := Vector2(cos(w), sin(w)) * edge_radius(w)
+	var n := int(start.distance_to(end))
+	for i in n + 1:
+		out.append([start.lerp(end, float(i) / maxf(n, 1)), 0.9])
+	return out
+
+
+func is_blocked(p: Vector2, margin := 0.0) -> bool:
+	for b in landmark_blockers():
+		if p.distance_to(b[0]) < b[1] + margin:
+			return true
+	return false

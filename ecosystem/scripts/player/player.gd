@@ -82,6 +82,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			cycle_species(1)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			cycle_species(-1)
+	for i in Inventory.HOTBAR_SIZE:
+		if event.is_action_pressed("slot_%d" % (i + 1)):
+			if Inventory.selected == i and not build_mode:
+				use_selected_item()
+			Inventory.selected = i
+			Inventory.changed.emit()
+			Audio.play("click")
 	if event.is_action_pressed("build_mode"):
 		if build_mode:
 			exit_build()
@@ -89,6 +96,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			enter_build(build_type)
 	elif event.is_action_pressed("next_species") and not build_mode:
 		cycle_species(1)
+	elif event.is_action_pressed("use_item") and not build_mode:
+		use_selected_item()
 	elif event.is_action_pressed("rotate") and build_mode:
 		_ghost_rot += PI / 4.0
 	elif event.is_action_pressed("secondary") and build_mode:
@@ -187,6 +196,17 @@ func _do_interact() -> void:
 	_tool_kick = 1.0
 	_beam_t = 0.25
 	_beam_target = _target_hit
+
+
+## Usa el objeto seleccionado de la barra rápida sobre lo que mira el jugador.
+func use_selected_item() -> void:
+	var id := Inventory.selected_item()
+	_find_target()
+	if Inventory.use(id, _target if _target and is_instance_valid(_target) else null):
+		Audio.play("bloom", 1.2)
+		_tool_kick = 1.0
+	else:
+		Audio.play("error")
 
 
 func cycle_species(step: int) -> void:

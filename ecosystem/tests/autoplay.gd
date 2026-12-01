@@ -85,7 +85,21 @@ func interact() -> bool:
 func _run() -> void:
 	var gs = GameState
 	var p = world.player
-	world.start_game(false)
+	SaveManager.delete_save()
+	world.hud.show_title()
+	await _wait(2.5)
+	world.hud.title.modulate.a = 1.0
+	await shot("titulo")
+	world.hud.title._settings()
+	await _wait(0.6)
+	await shot("ajustes_general")
+	var ss: Control = world.hud.root.get_child(world.hud.root.get_child_count() - 1)
+	ss._open("graphics")
+	await _wait(0.4)
+	await shot("ajustes_graficos")
+	ss._close()
+	await _wait(0.3)
+	world.hud.start_from_title(false)
 	await _wait(1.0)
 	await shot("inicio_isla_muerta")
 
@@ -136,6 +150,51 @@ func _run() -> void:
 	await look_at_point(pv.global_position + Vector3(0, 0.5, 0), 2.8)
 	await shot("primera_planta")
 
+	print("== Objetos: recoger, fabricar y usar")
+	var pk = world.pickups.spawn("leaves", origin.surface_point(Vector2(1.5, 8.0)))
+	world.pickups.spawn("wood", origin.surface_point(Vector2(-1.5, 8.0)))
+	world.pickups.spawn("minerals", origin.surface_point(Vector2(0.0, 7.0)))
+	world.pickups.spawn("energy_core", origin.surface_point(Vector2(2.6, 6.8)))
+	await _wait(0.8)
+	await look_at_point(pk.global_position + Vector3(0, 0.3, 0), 2.2)
+	await shot("objeto_recogible")
+	check(p.prompt.contains("Hojas"), "el objeto se identifica al mirarlo: «%s»" % p.prompt)
+	interact()
+	await _wait(0.5)
+	check(Inventory.count("leaves") >= 1, "recoger hojas con E")
+	Inventory.add("leaves", 5)
+	gs.add_res("water", 20.0)
+	world.hud.open_menu("crafting")
+	await _wait(0.4)
+	var crafted_btn := false
+	for b in world.hud.menu.find_children("*", "Button", true, false):
+		if b.text == "Fabricar" and not b.disabled:
+			b.pressed.emit()
+			crafted_btn = true
+			break
+	check(crafted_btn and Inventory.queue.size() == 1, "fabricar compost con el botón del menú")
+	await shot("menu_fabricacion")
+	world.hud.menu.visible = false
+	await _fast_forward(func(): return Inventory.count("compost") > 0, 20.0)
+	check(Inventory.count("compost") >= 1, "el compost aparece en el inventario")
+	var cslot := Inventory.hotbar.find("compost")
+	check(cslot >= 0, "el compost se asigna solo a la barra rápida")
+	Inventory.selected = maxi(cslot, 0)
+	var pv2: Node3D = world.plant_views.values()[0]
+	await look_at_point(pv2.global_position + Vector3(0, 0.4, 0), 2.4)
+	var hb0: float = gs.plants[0].health
+	p.use_selected_item()
+	check(Inventory.count("compost") == 0 and gs.stats.get("items_used", 0.0) >= 1.0, "usar compost con F sobre la planta")
+	Inventory.add("rare_seed", 1)
+	Inventory.add("legendary_seed", 1)
+	Inventory.add("natural_relic", 1)
+	Inventory.add("energy_crystal", 3)
+	Inventory.add("fruit", 4)
+	world.hud.open_menu("inventory")
+	await _wait(1.0)
+	await shot("menu_inventario")
+	world.hud.menu.visible = false
+
 	print("== Fase 6-7: mejora desde el menú")
 	gs.add_res("essence", 20.0)
 	world.hud.open_menu("upgrades")
@@ -148,7 +207,7 @@ func _run() -> void:
 			bought = true
 			break
 	check(bought and gs.stats.get("upgrades_bought", 0.0) >= 1.0, "comprar una mejora con el botón del menú")
-	for tab in ["tech", "species", "inventory", "map", "stats", "rebirth", "settings"]:
+	for tab in ["tech", "species", "map", "stats", "rebirth"]:
 		world.hud.open_menu(tab)
 		await _wait(0.3)
 		await shot("menu_" + tab)

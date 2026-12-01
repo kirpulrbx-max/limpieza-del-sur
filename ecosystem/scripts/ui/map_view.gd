@@ -17,7 +17,7 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	draw_style_box(Aero.flat(Color(0.02, 0.15, 0.3, 0.55), Color(1, 1, 1, 0.4), 16, 1, 0), Rect2(Vector2.ZERO, size))
+	draw_style_box(Aero.flat(Color(0.01, 0.1, 0.09, 0.6), Aero.EDGE, 16, 1, 0), Rect2(Vector2.ZERO, size))
 	if world == null:
 		return
 	var mn := Vector2(INF, INF)

@@ -32,6 +32,8 @@ func setup(p: Dictionary) -> void:
 			_build_aurora()
 		&"coral":
 			_build_coral()
+		&"biolum":
+			_build_biolum()
 		_:
 			_build_fern()
 	for c in model.find_children("*", "GeometryInstance3D", true, false):
@@ -278,3 +280,32 @@ func _build_coral() -> void:
 		var h := rng.randf_range(0.9, 1.8)
 		ProcMesh.add(pivot, ProcMesh.cylinder(0.06, 0.12, 1.0, 8), mat, Vector3(0, h * 0.5, 0), Vector3(1, h, 1))
 		ProcMesh.add(pivot, ProcMesh.sphere(0.12, 10), tip, Vector3(0, h, 0))
+
+
+## Flor bioluminiscente: tallos de cristal y pétalos que brillan más de noche.
+func _build_biolum() -> void:
+	var stem := ProcMesh.plant_mat(Color(0.25, 0.7, 0.6), 0.2, 0.6, 0.03)
+	var petal := ProcMesh.glass(Color(def.color, 0.55), 2.0, 1.0, 1.6, 2.0)
+	for k in 3:
+		var holder := Node3D.new()
+		holder.rotation = Vector3(0.25 * (k - 1), TAU * k / 3.0, 0.2 * (k - 1))
+		model.add_child(holder)
+		var h := 0.9 + 0.3 * k
+		ProcMesh.add(holder, ProcMesh.cylinder(0.025, 0.04, h, 8), stem, Vector3(0, h * 0.5, 0))
+		var head := Node3D.new()
+		head.position = Vector3(0, h, 0)
+		holder.add_child(head)
+		for i in 5:
+			var pivot := Node3D.new()
+			pivot.rotation = Vector3(-0.5, TAU * i / 5.0, 0)
+			head.add_child(pivot)
+			ProcMesh.add(pivot, ProcMesh.leaf(), petal, Vector3.ZERO, Vector3(1.4, 1.0, 0.45), Vector3.ZERO, false)
+		ProcMesh.add(head, ProcMesh.sphere(0.07, 10), ProcMesh.neon(def.accent, 4.0), Vector3(0, 0.05, 0), Vector3.ONE, Vector3.ZERO, false)
+	_frond(model, stem, 0.5, -0.5, 0.6)
+	_frond(model, stem, 2.6, -0.6, 0.7)
+	var l := OmniLight3D.new()
+	l.light_color = def.color
+	l.omni_range = 3.5
+	l.light_energy = 0.8
+	l.position = Vector3(0, 1.2, 0)
+	add_child(l)
