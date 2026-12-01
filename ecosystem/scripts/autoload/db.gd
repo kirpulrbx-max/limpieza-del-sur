@@ -8,6 +8,8 @@ var upgrades: Array[UpgradeDef] = []
 var techs: Array[TechDef] = []
 var missions: Array[MissionDef] = []
 var islands: Array[IslandDef] = []
+var items: Array[ItemDef] = []
+var recipes: Array[RecipeDef] = []
 
 var _by_id := {}
 
@@ -20,6 +22,8 @@ func _init() -> void:
 	_load_list("res://data/techs.tres", techs)
 	_load_list("res://data/missions.tres", missions)
 	_load_list("res://data/islands.tres", islands)
+	_load_list("res://data/items.tres", items)
+	_load_list("res://data/recipes.tres", recipes)
 
 
 func _load_list(path: String, target: Array) -> void:
@@ -51,6 +55,14 @@ func upgrade(id: StringName) -> UpgradeDef:
 
 func tech(id: StringName) -> TechDef:
 	return _by_id.get("techs/%s" % id)
+
+
+func item(id: StringName) -> ItemDef:
+	return _by_id.get("items/%s" % id)
+
+
+func recipe(id: StringName) -> RecipeDef:
+	return _by_id.get("recipes/%s" % id)
 
 
 func island(id: StringName) -> IslandDef:

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="DefList" load_steps=26 format=3]
+[gd_resource type="Resource" script_class="DefList" load_steps=27 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/def_list.gd" id="1_list"]
 [ext_resource type="Script" path="res://scripts/data/mission_def.gd" id="2_def"]
@@ -101,6 +101,16 @@ kind = &"stat"
 key = "light_motes"
 target = 10.0
 reward = {"essence": 20.0}
+
+[sub_resource type="Resource" id="Resource_m_craft"]
+script = ExtResource("2_def")
+id = &"m_craft"
+title = "Primer compost"
+description = "Recoge hojas y fabrica Compost (menú > Fabricación). Úsalo sobre una planta con la tecla del objeto."
+kind = &"stat"
+key = "items_crafted"
+target = 1.0
+reward = {"essence": 30.0}
 
 [sub_resource type="Resource" id="Resource_m_tech"]
 script = ExtResource("2_def")
@@ -231,4 +241,4 @@ reward = {"essence": 500.0}
 
 [resource]
 script = ExtResource("1_list")
-items = [SubResource("Resource_m_water"), SubResource("Resource_m_seed"), SubResource("Resource_m_plant"), SubResource("Resource_m_watering"), SubResource("Resource_m_mature"), SubResource("Resource_m_essence"), SubResource("Resource_m_upgrade"), SubResource("Resource_m_four"), SubResource("Resource_m_bloom"), SubResource("Resource_m_light"), SubResource("Resource_m_tech"), SubResource("Resource_m_build"), SubResource("Resource_m_level3"), SubResource("Resource_m_lily"), SubResource("Resource_m_expand"), SubResource("Resource_m_butterfly"), SubResource("Resource_m_biodiv"), SubResource("Resource_m_auto"), SubResource("Resource_m_crystal"), SubResource("Resource_m_aurora"), SubResource("Resource_m_level6"), SubResource("Resource_m_lagoon"), SubResource("Resource_m_rebirth")]
+items = [SubResource("Resource_m_water"), SubResource("Resource_m_seed"), SubResource("Resource_m_plant"), SubResource("Resource_m_watering"), SubResource("Resource_m_mature"), SubResource("Resource_m_essence"), SubResource("Resource_m_upgrade"), SubResource("Resource_m_four"), SubResource("Resource_m_bloom"), SubResource("Resource_m_light"), SubResource("Resource_m_craft"), SubResource("Resource_m_tech"), SubResource("Resource_m_build"), SubResource("Resource_m_level3"), SubResource("Resource_m_lily"), SubResource("Resource_m_expand"), SubResource("Resource_m_butterfly"), SubResource("Resource_m_biodiv"), SubResource("Resource_m_auto"), SubResource("Resource_m_crystal"), SubResource("Resource_m_aurora"), SubResource("Resource_m_level6"), SubResource("Resource_m_lagoon"), SubResource("Resource_m_rebirth")]

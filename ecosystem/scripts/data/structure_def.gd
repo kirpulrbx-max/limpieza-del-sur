@@ -16,4 +16,8 @@ extends Resource
 @export var effect_radius: float = 0.0
 ## 0 = sin límite.
 @export var max_count: int = 0
+## Biodiversidad que aporta (decoración, fuentes...).
+@export var biodiversity: float = 0.0
+## Si se puede encender y apagar con E.
+@export var switchable: bool = false
 @export var unlock_tech: StringName = &""

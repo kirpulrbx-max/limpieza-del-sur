@@ -85,6 +85,7 @@ func _process(delta: float) -> void:
 ## Avanza la simulación dt segundos.
 func tick(dt: float) -> void:
 	EcosystemSim.step(self, dt)
+	Inventory.tick(dt)
 	_update_level()
 	_check_missions()
 
@@ -134,6 +135,8 @@ func _reset_run(keep_basic_tech: bool) -> void:
 	current_island = &"origin"
 	_layouts = {}
 	_mission_cache = null
+	if is_inside_tree():
+		Inventory.reset()
 
 
 # ======================================================================================
@@ -167,6 +170,9 @@ func can_afford(cost: Dictionary) -> bool:
 		if k == "ecos":
 			if ecos < cost[k] - 0.0001:
 				return false
+		elif k.begins_with("item:"):
+			if Inventory.count(k.substr(5)) < int(ceil(cost[k])):
+				return false
 		elif res.get(k, 0.0) < cost[k] - 0.0001:
 			return false
 	return true
@@ -178,6 +184,8 @@ func pay(cost: Dictionary) -> bool:
 	for k in cost:
 		if k == "ecos":
 			ecos -= cost[k]
+		elif k.begins_with("item:"):
+			Inventory.remove(k.substr(5), int(ceil(cost[k])))
 		else:
 			res[k] = res.get(k, 0.0) - cost[k]
 	resources_changed.emit()
@@ -192,6 +200,8 @@ func give(reward: Dictionary) -> void:
 	for k in reward:
 		if k == "ecos":
 			ecos += reward[k]
+		elif k.begins_with("item:"):
+			Inventory.add(k.substr(5), int(reward[k]))
 		else:
 			add_res(k, reward[k], false)
 	resources_changed.emit()
@@ -258,7 +268,7 @@ func o2_mult() -> float:
 
 
 func biodiv_mult() -> float:
-	return 1.0 + biodiversity * 0.02
+	return (1.0 + biodiversity * 0.02) * (1.0 + lifetime.get("perm_biodiv", 0.0))
 
 
 func balance_mult() -> float:
@@ -266,7 +276,7 @@ func balance_mult() -> float:
 
 
 func prestige_mult() -> float:
-	return (1.0 + 0.03 * ecos) * (1.0 + 0.15 * plevel(&"p_resonance"))
+	return (1.0 + 0.03 * ecos) * (1.0 + 0.15 * plevel(&"p_resonance")) * (1.0 + lifetime.get("perm_essence", 0.0))
 
 
 func fauna_bonus() -> float:
@@ -298,6 +308,11 @@ func offline_efficiency() -> float:
 
 func offline_max_hours() -> float:
 	return float(SaveManager.settings.get("offline_hours", 8)) + 2.0 * plevel(&"p_memory")
+
+
+## Dificultad: multiplica el consumo de agua y luz de la flora.
+func difficulty_mult() -> float:
+	return [0.75, 1.0, 1.3][clampi(int(SaveManager.settings.get("difficulty", 1)), 0, 2)]
 
 
 func daylight() -> float:
@@ -438,6 +453,15 @@ func harvest_bloom(pid: int, efficiency := 1.0) -> float:
 	add_res("essence", amount)
 	add_res("oxygen", d.oxygen * 10.0)
 	add_stat("blooms_harvested")
+	# Botín de las floraciones: hojas siempre, semillas raras y legendarias con suerte.
+	Inventory.add("leaves", 1 + int(d.essence > 2.0))
+	var roll := randf()
+	if roll < 0.01:
+		if Inventory.add("legendary_seed", 1) > 0:
+			notify.emit("¡Una Semilla legendaria brota de la floración!", "good")
+	elif roll < 0.09:
+		if Inventory.add("rare_seed", 1) > 0:
+			notify.emit("Encontraste una Semilla rara", "good")
 	bloom_harvested.emit(p, amount)
 	return amount
 
@@ -562,6 +586,10 @@ func recompute_biodiversity() -> void:
 			distinct += 1
 	if distinct > 0:
 		b *= 1.0 + 0.15 * (distinct - 1)
+	for s in structures:
+		var sd := DB.structure(s.type)
+		if sd and s.get("on", true):
+			b += sd.biodiversity
 	biodiversity = b
 	var score := mature_plants() * 0.08 + b * 0.025
 	vitality_target = (1.0 - exp(-score)) * (0.6 + 0.4 * balance)
@@ -602,7 +630,7 @@ func build(type: StringName, island: StringName, local_pos: Vector3, rot: float)
 		return false
 	pay(structure_cost(type))
 	var s := {"id": next_id, "type": String(type), "island": String(island),
-		"x": local_pos.x, "y": local_pos.y, "z": local_pos.z, "rot": rot, "timer": 0.0}
+		"x": local_pos.x, "y": local_pos.y, "z": local_pos.z, "rot": rot, "timer": 0.0, "on": true, "boost": 0.0}
 	next_id += 1
 	structures.append(s)
 	add_stat("structures_built")
@@ -846,6 +874,7 @@ func serialize() -> Dictionary:
 		"ecos": ecos, "time_of_day": time_of_day, "eco_level": eco_level,
 		"selected_species": String(selected_species), "next_id": next_id,
 		"vitality": vitality,
+		"inventory": Inventory.serialize(),
 	}
 
 
@@ -869,6 +898,7 @@ func deserialize(d: Dictionary) -> void:
 		structures.append({
 			"id": int(s.id), "type": String(s.type), "island": String(s.island),
 			"x": float(s.x), "y": float(s.y), "z": float(s.z), "rot": float(s.rot), "timer": float(s.get("timer", 0.0)),
+			"on": bool(s.get("on", true)), "boost": float(s.get("boost", 0.0)), "item_acc": float(s.get("item_acc", 0.0)),
 		})
 	fauna = {}
 	for k in d.get("fauna", {}):
@@ -891,6 +921,7 @@ func deserialize(d: Dictionary) -> void:
 	selected_species = StringName(d.get("selected_species", "fern"))
 	next_id = int(d.get("next_id", 1))
 	vitality = float(d.get("vitality", 0.0))
+	Inventory.deserialize(d.get("inventory", {}))
 	recompute_biodiversity()
 	vitality = maxf(vitality, vitality_target * 0.8)
 	_update_level()

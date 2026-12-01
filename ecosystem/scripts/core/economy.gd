@@ -16,6 +16,14 @@ const COLORS := {
 }
 
 
+## Nombre legible de una clave de coste: recurso ("water") u objeto ("item:wood").
+static func display_name(k: String) -> String:
+	if k.begins_with("item:"):
+		var d: ItemDef = Engine.get_main_loop().root.get_node("DB").item(StringName(k.substr(5)))
+		return d.display_name if d else k
+	return NAMES.get(k, k)
+
+
 static func scaled_cost(base: Dictionary, growth: float, level: int) -> Dictionary:
 	var out := {}
 	var m := pow(growth, level)
@@ -27,5 +35,7 @@ static func scaled_cost(base: Dictionary, growth: float, level: int) -> Dictiona
 static func cost_text(cost: Dictionary) -> String:
 	var parts: PackedStringArray = []
 	for k in cost:
-		parts.append("%s %s" % [NumFmt.fmt(cost[k]), NAMES.get(k, k)])
+		if float(cost[k]) <= 0.0:
+			continue
+		parts.append("%s %s" % [NumFmt.fmt(cost[k]), display_name(k)])
 	return ", ".join(parts)

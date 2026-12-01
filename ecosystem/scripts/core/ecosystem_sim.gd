@@ -27,11 +27,21 @@ static func step(gs, dt: float) -> void:
 	var smult: float = gs.struct_mult()
 	for s in gs.structures:
 		var sd: StructureDef = DB.structure(s.type)
-		if sd == null:
+		if sd == null or not s.get("on", true):
 			continue
 		var isl: IslandDef = DB.island(s.island)
+		var boost := 1.0
+		if float(s.get("boost", 0.0)) > 0.0:
+			boost = 2.0
+			s["boost"] = maxf(0.0, float(s.boost) - dt)
 		for k in sd.produce:
-			var v: float = sd.produce[k] * smult
+			var v: float = sd.produce[k] * smult * boost
+			if k.begins_with("item:"):
+				s["item_acc"] = float(s.get("item_acc", 0.0)) + float(sd.produce[k]) * boost * dt
+				if s.item_acc >= 1.0:
+					s.item_acc -= 1.0
+					Inventory.add(k.substr(5), 1)
+				continue
 			if k == "light":
 				v *= (0.35 + 0.65 * day) * isl.light_mult
 			elif k == "water":
@@ -39,8 +49,8 @@ static func step(gs, dt: float) -> void:
 			prod[k] += v
 
 	# --- Demanda de la flora --------------------------------------------------------------
-	var weff: float = gs.water_eff()
-	var leff: float = gs.light_eff()
+	var weff: float = gs.water_eff() * gs.difficulty_mult()
+	var leff: float = gs.light_eff() * gs.difficulty_mult()
 	var need_w := 0.0
 	var need_l := 0.0
 	for p in gs.plants:

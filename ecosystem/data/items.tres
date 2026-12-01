@@ -1,0 +1,260 @@
+[gd_resource type="Resource" script_class="DefList" load_steps=21 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/def_list.gd" id="1_list"]
+[ext_resource type="Script" path="res://scripts/data/item_def.gd" id="2_def"]
+
+[sub_resource type="Resource" id="Resource_leaves"]
+script = ExtResource("2_def")
+id = &"leaves"
+display_name = "Hojas"
+description = "Hojas caídas de plantas maduras. Base del compost y la biomasa."
+category = &"material"
+rarity = 0
+max_stack = 99
+model = "leaves"
+model_height = 0.3
+color = Color(0.4, 0.85, 0.35, 1)
+value = 1.0
+
+[sub_resource type="Resource" id="Resource_wood"]
+script = ExtResource("2_def")
+id = &"wood"
+display_name = "Madera"
+description = "Ramas secas. Material de construcción."
+category = &"material"
+rarity = 0
+max_stack = 99
+model = "asset:dry_branches_medium_01"
+model_height = 0.35
+color = Color(0.65, 0.45, 0.28, 1)
+value = 2.0
+
+[sub_resource type="Resource" id="Resource_stone"]
+script = ExtResource("2_def")
+id = &"stone"
+display_name = "Piedra"
+description = "Piedra de la isla. Material de construcción."
+category = &"material"
+rarity = 0
+max_stack = 99
+model = "asset:moon_rock_03"
+model_height = 0.3
+color = Color(0.7, 0.72, 0.75, 1)
+value = 2.0
+
+[sub_resource type="Resource" id="Resource_minerals"]
+script = ExtResource("2_def")
+id = &"minerals"
+display_name = "Minerales"
+description = "Esquirlas que se desprenden de los cristales de luz."
+category = &"material"
+rarity = 1
+max_stack = 99
+model = "shard"
+model_height = 0.35
+color = Color(0.45, 0.85, 1.0, 1)
+value = 4.0
+
+[sub_resource type="Resource" id="Resource_flowers"]
+script = ExtResource("2_def")
+id = &"flowers"
+display_name = "Flores"
+description = "Flores silvestres que brotan en un ecosistema sano."
+category = &"material"
+rarity = 1
+max_stack = 50
+model = "asset:flower_empodium"
+model_height = 0.3
+color = Color(1.0, 0.85, 0.3, 1)
+value = 4.0
+
+[sub_resource type="Resource" id="Resource_fruit"]
+script = ExtResource("2_def")
+id = &"fruit"
+display_name = "Frutos"
+description = "Fruta madura. Úsala para obtener una ráfaga de esencia."
+category = &"consumable"
+rarity = 1
+max_stack = 30
+model = "asset:food_apple_01"
+model_height = 0.18
+color = Color(1.0, 0.35, 0.3, 1)
+use_effect = &"give_essence"
+effect_value = 30.0
+value = 6.0
+
+[sub_resource type="Resource" id="Resource_algae"]
+script = ExtResource("2_def")
+id = &"algae"
+display_name = "Algas"
+description = "Algas de las orillas del estanque."
+category = &"material"
+rarity = 1
+max_stack = 50
+model = "algae"
+model_height = 0.4
+color = Color(0.3, 0.8, 0.5, 1)
+value = 3.0
+
+[sub_resource type="Resource" id="Resource_mushroom"]
+script = ExtResource("2_def")
+id = &"mushroom"
+display_name = "Hongos luminosos"
+description = "Solo aparecen de noche. Ingrediente de nutrientes."
+category = &"material"
+rarity = 2
+max_stack = 30
+model = "mushroom"
+model_height = 0.3
+color = Color(0.5, 0.9, 1.0, 1)
+value = 8.0
+
+[sub_resource type="Resource" id="Resource_compost"]
+script = ExtResource("2_def")
+id = &"compost"
+display_name = "Compost"
+description = "Úsalo mirando una planta: +25 % de crecimiento y salud completa."
+category = &"consumable"
+rarity = 0
+max_stack = 50
+model = "asset:planter_pot_clay"
+model_height = 0.3
+color = Color(0.55, 0.4, 0.25, 1)
+use_effect = &"plant_growth"
+effect_value = 0.25
+value = 5.0
+
+[sub_resource type="Resource" id="Resource_nutrients"]
+script = ExtResource("2_def")
+id = &"nutrients"
+display_name = "Nutrientes naturales"
+description = "Úsalos mirando una planta madura: su floración queda lista al instante."
+category = &"consumable"
+rarity = 1
+max_stack = 30
+model = "bottle"
+model_height = 0.35
+color = Color(0.55, 1.0, 0.3, 1)
+use_effect = &"plant_bloom"
+effect_value = 1.0
+value = 12.0
+
+[sub_resource type="Resource" id="Resource_biomass"]
+script = ExtResource("2_def")
+id = &"biomass"
+display_name = "Biomasa"
+description = "Úsala para liberar 40 de oxígeno."
+category = &"consumable"
+rarity = 0
+max_stack = 50
+model = "biomass"
+model_height = 0.3
+color = Color(0.35, 0.75, 0.3, 1)
+use_effect = &"give_oxygen"
+effect_value = 40.0
+value = 4.0
+
+[sub_resource type="Resource" id="Resource_energy_crystal"]
+script = ExtResource("2_def")
+id = &"energy_crystal"
+display_name = "Cristal de energía"
+description = "Luz condensada. Úsalo para obtener 50 de luz."
+category = &"consumable"
+rarity = 2
+max_stack = 30
+model = "energy_crystal"
+model_height = 0.4
+color = Color(0.4, 0.8, 1.0, 1)
+use_effect = &"give_light"
+effect_value = 50.0
+value = 15.0
+
+[sub_resource type="Resource" id="Resource_energy_core"]
+script = ExtResource("2_def")
+id = &"energy_core"
+display_name = "Núcleo energético"
+description = "Úsalo mirando una estructura: duplica su producción durante 3 minutos."
+category = &"consumable"
+rarity = 3
+max_stack = 10
+model = "core"
+model_height = 0.4
+color = Color(0.3, 0.95, 1.0, 1)
+use_effect = &"structure_boost"
+effect_value = 180.0
+value = 60.0
+
+[sub_resource type="Resource" id="Resource_tech_fragment"]
+script = ExtResource("2_def")
+id = &"tech_fragment"
+display_name = "Fragmento de tecnología"
+description = "Pieza de una civilización anterior. Aparece cerca de las estructuras."
+category = &"material"
+rarity = 3
+max_stack = 20
+model = "fragment"
+model_height = 0.3
+color = Color(0.75, 0.9, 1.0, 1)
+value = 40.0
+
+[sub_resource type="Resource" id="Resource_rare_seed"]
+script = ExtResource("2_def")
+id = &"rare_seed"
+display_name = "Semilla rara"
+description = "Permite plantar la Flor Bioluminiscente. Cae a veces al cosechar floraciones."
+category = &"seed"
+rarity = 2
+max_stack = 20
+model = "rare_seed"
+model_height = 0.25
+color = Color(0.75, 0.45, 1.0, 1)
+value = 25.0
+
+[sub_resource type="Resource" id="Resource_legendary_seed"]
+script = ExtResource("2_def")
+id = &"legendary_seed"
+display_name = "Semilla legendaria"
+description = "Úsala para enraizar su energía en el ecosistema: +10 % de esencia para siempre."
+category = &"collectible"
+rarity = 4
+max_stack = 5
+model = "legendary_seed"
+model_height = 0.3
+color = Color(1.0, 0.75, 0.25, 1)
+use_effect = &"perm_essence"
+effect_value = 0.1
+value = 300.0
+
+[sub_resource type="Resource" id="Resource_creature_egg"]
+script = ExtResource("2_def")
+id = &"creature_egg"
+display_name = "Huevo de criatura"
+description = "Aparece junto a los nidos cuando hay mucha fauna. Úsalo: nacen 3 mariposas."
+category = &"consumable"
+rarity = 3
+max_stack = 10
+model = "egg"
+model_height = 0.3
+color = Color(0.95, 0.95, 0.85, 1)
+use_effect = &"hatch"
+effect_value = 3.0
+value = 80.0
+
+[sub_resource type="Resource" id="Resource_natural_relic"]
+script = ExtResource("2_def")
+id = &"natural_relic"
+display_name = "Reliquia natural"
+description = "Un artefacto mítico oculto en la Isla Cristalina. Úsalo: +15 % de biodiversidad para siempre."
+category = &"collectible"
+rarity = 5
+max_stack = 3
+model = "relic"
+model_height = 0.45
+color = Color(0.4, 1.0, 0.8, 1)
+use_effect = &"perm_biodiv"
+effect_value = 0.15
+value = 1000.0
+
+[resource]
+script = ExtResource("1_list")
+items = [SubResource("Resource_leaves"), SubResource("Resource_wood"), SubResource("Resource_stone"), SubResource("Resource_minerals"), SubResource("Resource_flowers"), SubResource("Resource_fruit"), SubResource("Resource_algae"), SubResource("Resource_mushroom"), SubResource("Resource_compost"), SubResource("Resource_nutrients"), SubResource("Resource_biomass"), SubResource("Resource_energy_crystal"), SubResource("Resource_energy_core"), SubResource("Resource_tech_fragment"), SubResource("Resource_rare_seed"), SubResource("Resource_legendary_seed"), SubResource("Resource_creature_egg"), SubResource("Resource_natural_relic")]

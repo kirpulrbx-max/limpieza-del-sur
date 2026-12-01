@@ -24,7 +24,34 @@ var settings := {
 	"shadows": true,
 	"fullscreen": false,
 	"show_fps": false,
+	"ambience_volume": 0.7,
+	"autosave_enabled": true,
+	"difficulty": 1,
+	"quality": 2,
+	"antialiasing": 2,
+	"shadow_quality": 2,
+	"reflections": true,
+	"gi": 1,
+	"volumetric_fog": true,
+	"vsync": true,
+	"fps_limit": 0,
+	"resolution": 1,
+	"ui_scale": 1.0,
+	"colorblind": 0,
+	"effects_intensity": 1.0,
+	"bindings": {},
 }
+
+const RESOLUTIONS := [Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 1440)]
+const QUALITY_NAMES := ["Baja", "Media", "Alta", "Ultra"]
+
+## Valores de cada perfil de calidad (se pueden retocar luego uno a uno).
+const QUALITY_PRESETS := [
+	{"antialiasing": 1, "shadow_quality": 1, "reflections": false, "gi": 0, "volumetric_fog": false, "grass_density": 0.5, "shadows": true},
+	{"antialiasing": 2, "shadow_quality": 1, "reflections": false, "gi": 1, "volumetric_fog": false, "grass_density": 0.8, "shadows": true},
+	{"antialiasing": 2, "shadow_quality": 2, "reflections": true, "gi": 1, "volumetric_fog": true, "grass_density": 1.0, "shadows": true},
+	{"antialiasing": 3, "shadow_quality": 3, "reflections": true, "gi": 2, "volumetric_fog": true, "grass_density": 1.4, "shadows": true},
+]
 
 var save_path := SAVE_PATH
 var _autosave_timer := 0.0
@@ -41,7 +68,7 @@ func _process(delta: float) -> void:
 	if not GameState.running:
 		return
 	_autosave_timer += delta
-	if _autosave_timer >= float(settings.autosave_seconds):
+	if settings.autosave_enabled and _autosave_timer >= float(settings.autosave_seconds):
 		_autosave_timer = 0.0
 		save_game(true)
 
@@ -154,13 +181,36 @@ func save_settings() -> void:
 	apply_settings()
 
 
+func apply_quality_preset(level: int) -> void:
+	settings["quality"] = level
+	for k in QUALITY_PRESETS[level]:
+		settings[k] = QUALITY_PRESETS[level][k]
+
+
 func apply_settings() -> void:
 	if DisplayServer.get_name() != "headless":
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if settings.vsync else DisplayServer.VSYNC_DISABLED)
+		Engine.max_fps = int(settings.fps_limit)
+		if not settings.fullscreen and DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_WINDOWED:
+			var res: Vector2i = RESOLUTIONS[clampi(int(settings.resolution), 0, RESOLUTIONS.size() - 1)]
+			var screen := DisplayServer.screen_get_size()
+			if res.x <= screen.x and res.y <= screen.y and DisplayServer.window_get_size() != res:
+				DisplayServer.window_set_size(res)
+		var root := get_tree().root
+		root.content_scale_factor = float(settings.ui_scale)
+		var aa := int(settings.antialiasing)
+		root.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][clampi(aa, 0, 3)]
+		root.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if aa == 1 else Viewport.SCREEN_SPACE_AA_DISABLED
+		root.use_taa = aa == 3
+		var shadow_sizes := [1024, 2048, 4096, 4096]
+		RenderingServer.directional_shadow_atlas_set_size(shadow_sizes[clampi(int(settings.shadow_quality), 0, 3)], true)
 		var fs: bool = settings.fullscreen
 		var mode := DisplayServer.window_get_mode()
 		if fs and mode != DisplayServer.WINDOW_MODE_FULLSCREEN:
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 		elif not fs and mode == DisplayServer.WINDOW_MODE_FULLSCREEN:
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	InputSetup.apply_bindings(settings.get("bindings", {}))
+	get_tree().call_group("graphics_settings", "apply_settings")
 	if has_node("/root/Audio"):
 		get_node("/root/Audio").apply_volumes()

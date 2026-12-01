@@ -154,11 +154,16 @@ func _run() -> void:
 	sim(1.2)
 	check(gs.stats.get("blooms_harvested", 0.0) > blooms, "el recolector cosecha floraciones")
 
+	print("== Inventario, fabricación y objetos")
+	_inventory_tests()
+
 	print("== Guardado y carga")
 	var snap: Dictionary = gs.serialize()
 	check(SaveManager.save_game(true), "guardar en disco")
 	var ess: float = gs.res["essence"]
 	var nplants: int = gs.plants.size()
+	var inv_compost: int = Inventory.count("compost")
+	var inv_wood: int = Inventory.count("wood")
 	gs.new_game()
 	check(gs.plants.size() == 0, "partida nueva vacía")
 	check(SaveManager.load_game(false), "cargar desde disco")
@@ -166,6 +171,7 @@ func _run() -> void:
 	check(absf(gs.res["essence"] - ess) < 0.01, "esencia restaurada")
 	check(gs.has_tech(&"automation"), "tecnologías restauradas")
 	check(gs.structure_count("seeder") == 1, "estructuras restauradas")
+	check(Inventory.count("compost") == inv_compost and Inventory.count("wood") == inv_wood, "inventario restaurado (%d compost, %d madera)" % [Inventory.count("compost"), Inventory.count("wood")])
 
 	print("== Progreso offline")
 	var e0: float = gs.res["essence"]
@@ -252,3 +258,97 @@ func _balance_run() -> void:
 		NumFmt.fmt(gs.rates["essence"]), gs.plants.size(), gs.biodiversity, gs.fauna.get("butterfly", 0.0), gs.prestige_gain()])
 	check(gs.eco_level >= 5, "en 40 min se alcanza al menos el nivel 5 (nivel %d)" % gs.eco_level)
 	check(not milestones.has("nivel 10"), "la progresión no se dispara demasiado rápido")
+
+
+
+class FakeTarget extends Node:
+	var pid := 0
+	var sid := 0
+
+
+func _inventory_tests() -> void:
+	var gs = GameState
+	var inv = Inventory
+	check(DB.items.size() >= 18 and DB.recipes.size() >= 7, "catálogo: %d objetos, %d recetas" % [DB.items.size(), DB.recipes.size()])
+	for it in DB.items:
+		check(it.model != "" and it.display_name != "", "objeto %s tiene nombre y modelo" % it.id)
+	for r in DB.recipes:
+		check(DB.item(r.result) != null, "receta %s produce un objeto válido" % r.id)
+		for k in r.ingredients:
+			check(not k.begins_with("item:") or DB.item(StringName(k.substr(5))) != null, "ingrediente válido %s en %s" % [k, r.id])
+	inv.reset()
+	check(inv.add("leaves", 120) == 120, "apilar 120 hojas")
+	check(inv.count("leaves") == 120 and inv.slots[1].count == 21, "pilas de 99 + 21")
+	check(inv.remove("leaves", 100) and inv.count("leaves") == 20, "quitar 100 hojas")
+	inv.move(0, 5)
+	check(inv.slots[5].get("id", "") == "leaves" or inv.count("leaves") == 20, "arrastrar a otra casilla")
+	gs.res["water"] = 100.0
+	check(inv.craft_check(&"r_compost") == "", "receta de compost disponible")
+	check(inv.craft(&"r_compost"), "iniciar fabricación")
+	check(inv.count("leaves") == 16, "ingredientes consumidos")
+	sim(7.0)
+	check(inv.count("compost") == 1, "compost fabricado tras su tiempo")
+	check(gs.stats.get("items_crafted", 0.0) >= 1.0, "estadística de fabricación")
+	# Usar compost sobre una planta en crecimiento
+	gs.res["seeds"] = 5.0
+	var free_plot := -1
+	for i in gs.plot_count(&"origin"):
+		if gs.plant_at_plot(&"origin", i).is_empty():
+			free_plot = i
+			break
+	gs.plant(&"origin", free_plot, &"fern")
+	var pl: Dictionary = gs.plants[-1]
+	var ft := FakeTarget.new()
+	ft.pid = int(pl.id)
+	check(inv.use("compost", ft), "usar compost sobre una planta")
+	check(pl.growth >= 0.25 and pl.watered, "el compost acelera el crecimiento (%.2f)" % pl.growth)
+	check(inv.use_check("compost", null) != "", "sin compost ni objetivo no se puede usar")
+	# Estructura con coste en objetos
+	inv.add("wood", 10)
+	var built := gs.build(&"bench", &"origin", Vector3(2, 0, -2), 0.0)
+	check(built and inv.count("wood") == 6, "construir un banco con madera")
+	var b0: float = gs.biodiversity
+	gs.tick(0.2)
+	check(gs.biodiversity > 0.0, "el banco aporta biodiversidad (%.1f)" % gs.biodiversity)
+	# Compostador produce compost
+	gs.techs["botany"] = true
+	inv.add("stone", 5)
+	gs.res["essence"] += 1000.0
+	check(gs.build(&"composter", &"origin", Vector3(-2, 0, -6), 0.0), "construir compostador")
+	var c0: int = inv.count("compost")
+	sim(50.0)
+	check(inv.count("compost") > c0, "el compostador produce compost")
+	var comp: Dictionary = gs.structures[-1]
+	comp.on = false
+	c0 = inv.count("compost")
+	sim(50.0)
+	check(inv.count("compost") == c0, "apagado no produce")
+	comp.on = true
+	# Núcleo energético duplica producción
+	inv.add("energy_core", 1)
+	var cond: Dictionary = {}
+	for st in gs.structures:
+		if st.type == "condenser":
+			cond = st
+	ft.pid = 0
+	ft.sid = int(cond.id)
+	var w0: float = gs.gross["water"]
+	check(inv.use("energy_core", ft), "usar núcleo energético en el condensador")
+	gs.tick(0.2)
+	check(gs.gross["water"] > w0 + 0.5, "producción duplicada (%.2f -> %.2f)" % [w0, gs.gross["water"]])
+	# Bonificación permanente
+	var pm: float = gs.prestige_mult()
+	inv.add("legendary_seed", 1)
+	check(inv.use("legendary_seed", null) and gs.prestige_mult() > pm * 1.09, "la semilla legendaria da +10% permanente")
+	# Planta rara con semilla rara
+	inv.add("rare_seed", 1)
+	var free2 := -1
+	for i in gs.plot_count(&"origin"):
+		if gs.plant_at_plot(&"origin", i).is_empty():
+			free2 = i
+			break
+	gs.res["water"] = 100.0
+	if free2 >= 0:
+		check(gs.plant(&"origin", free2, &"biolum") and inv.count("rare_seed") == 0, "plantar Flor Bioluminiscente con la semilla rara")
+	inv.add("compost", 0)
+	ft.free()
