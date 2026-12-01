@@ -526,18 +526,42 @@ func _refresh_hotbar() -> void:
 		s.refresh()
 
 
+var _toast_by_text := {}
+
+
 func toast(text: String, kind := "info") -> void:
+	# Un mismo aviso no se apila: se renueva el existente y se cuenta (×N).
+	var prev: Control = _toast_by_text.get(text)
+	if prev != null and is_instance_valid(prev) and not prev.is_queued_for_deletion():
+		var n := int(prev.get_meta("n", 1)) + 1
+		prev.set_meta("n", n)
+		var pl: Label = prev.get_meta("label")
+		pl.text = "%s  ×%d" % [text, n]
+		_restart_toast(prev, kind)
+		return
 	var col: Color = {"good": Color(0.04, 0.3, 0.16, 0.85), "bad": Color(0.4, 0.1, 0.07, 0.85), "warn": Color(0.35, 0.28, 0.04, 0.85)}.get(kind, Color(0.02, 0.15, 0.13, 0.85))
 	var p := Aero.panel(col, 12)
 	var l := Aero.label(text, 14, Aero.TEXT, true)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size.x = 320
 	p.add_child(l)
+	p.set_meta("label", l)
 	p.modulate.a = 0.0
 	_toasts.add_child(p)
+	_toast_by_text[text] = p
+	p.tree_exiting.connect(func(): if _toast_by_text.get(text) == p: _toast_by_text.erase(text))
 	while _toasts.get_child_count() > 5:
 		_toasts.get_child(0).free()
+	_restart_toast(p, kind)
+
+
+func _restart_toast(p: Control, kind: String) -> void:
+	if p.has_meta("tween"):
+		var old: Tween = p.get_meta("tween")
+		if old and old.is_valid():
+			old.kill()
 	var tw := p.create_tween()
+	p.set_meta("tween", tw)
 	tw.tween_property(p, "modulate:a", 1.0, 0.2)
 	tw.tween_interval(3.5 if kind != "good" else 4.5)
 	tw.tween_property(p, "modulate:a", 0.0, 0.6)

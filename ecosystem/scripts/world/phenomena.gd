@@ -139,10 +139,13 @@ func _update_items(delta: float) -> void:
 			continue
 		var target: Node3D = null
 		var ppos := player.global_position + Vector3(0, 1.0, 0)
-		if it.global_position.distance_to(ppos) < magnet:
+		# Solo se atrae lo que cabe: con el almacén lleno el objeto se queda donde está
+		# (antes se pegaba a la cámara y repetía el aviso en cada fotograma).
+		var fits := can_take(it)
+		if fits and it.global_position.distance_to(ppos) < magnet:
 			target = player
 		else:
-			for c in collectors:
+			for c in (collectors if fits else []):
 				if it.global_position.distance_to(c.global_position) < c.def.effect_radius:
 					target = c
 					break
@@ -152,7 +155,15 @@ func _update_items(delta: float) -> void:
 			var speed := 6.0 + 10.0 / maxf(dir.length(), 0.3)
 			it.global_position += dir.normalized() * minf(speed * delta, dir.length())
 			if dir.length() < 0.45:
-				collect(it, target != player)
+				collect(it, true)
+
+
+## ¿Hay sitio en el almacén para lo que da este objeto?
+func can_take(it: Node3D) -> bool:
+	var k: Dictionary = KINDS[it.kind]
+	if float(GameState.res.get(k.res, 0.0)) < GameState.cap(k.res) - 0.001:
+		return true
+	return it.kind == "bubble" and float(GameState.res.get("essence", 0.0)) < GameState.cap("essence") - 0.001
 
 
 func collect(it: Node3D, automatic := false) -> void:
@@ -247,6 +258,8 @@ class Collectible extends Node3D:
 
 	func get_prompt() -> String:
 		var k: Dictionary = phenomena.KINDS[kind]
+		if not phenomena.can_take(self):
+			return "Almacén de %s lleno — gástalo o amplía Depósitos" % Economy.NAMES[k.res]
 		return "[E] Recoger %s" % k.name
 
 	func interact(_player: Node, _hit: Vector3) -> void:
