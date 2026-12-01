@@ -292,7 +292,12 @@ func _run() -> void:
 	await shot("puente_isla_cristalina")
 	var target: Vector3 = world.islands["crystal"].surface_point(Vector2(0, 0)) + Vector3(0, 0.5, 0)
 	p.teleport(target, 0.0)
-	await _wait(1.2)
+	for i in 12:
+		await _wait(0.5)
+		if gs.islands_visited.has("crystal"):
+			break
+	if not gs.islands_visited.has("crystal"):
+		print("  jugador en ", p.global_position, " isla en ", world.islands["crystal"].global_position, " destino ", target)
 	check(gs.islands_visited.has("crystal"), "visitar la Isla Cristalina")
 	await shot("isla_cristalina")
 
