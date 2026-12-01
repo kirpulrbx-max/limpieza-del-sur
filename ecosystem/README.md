@@ -108,12 +108,14 @@ ver el cambio visual del ecosistema, cruzar a una isla nueva y guardar/cargar.
 
 ## Capturas
 
-| Inicio: isla casi muerta | Ecosistema vivo |
+| Menú principal | HUD y objeto recogible |
 |---|---|
-| ![inicio](docs/capturas/inicio.jpg) | ![vivo](docs/capturas/ecosistema_vivo.jpg) |
+| ![menú](docs/capturas/menu_principal.jpg) | ![hud](docs/capturas/hud_objeto.jpg) |
+| **Inventario (iconos renderizados de los modelos)** | **Fabricación** |
+| ![inventario](docs/capturas/inventario.jpg) | ![fabricación](docs/capturas/fabricacion.jpg) |
+| **Ajustes gráficos** | **Ecosistema vivo** |
+| ![ajustes](docs/capturas/ajustes.jpg) | ![vivo](docs/capturas/ecosistema_vivo.jpg) |
 | **Noche** | **Puente de luz a la Isla Cristalina** |
 | ![noche](docs/capturas/noche.jpg) | ![puente](docs/capturas/puente.jpg) |
-| **Árbol tecnológico** | **Mapa** |
-| ![tecnología](docs/capturas/arbol_tecnologico.jpg) | ![mapa](docs/capturas/mapa.jpg) |
 
 (Capturas generadas por el piloto automático con renderizado por software.)
