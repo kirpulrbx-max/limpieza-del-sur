@@ -204,7 +204,7 @@ func give(reward: Dictionary) -> void:
 		if k == "ecos":
 			ecos += reward[k]
 		elif k.begins_with("item:"):
-			Inventory.add(k.substr(5), int(reward[k]))
+			Inventory.add(k.substr(5), int(reward[k]), true)
 		else:
 			add_res(k, reward[k], false)
 	resources_changed.emit()

@@ -188,8 +188,7 @@ func collect(p: Node3D) -> void:
 		return
 	var got := Inventory.add(p.item_id, 1)
 	if got <= 0:
-		GameState.notify.emit("Inventario lleno", "warn")
-		Audio.play("error")
+		Audio.play("error", 1.0, -6.0)
 		return
 	p.taken = true
 	GameState.add_stat("items_collected")

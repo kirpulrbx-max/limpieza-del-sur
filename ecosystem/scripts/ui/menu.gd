@@ -453,7 +453,7 @@ func _build_crafting() -> void:
 			var names: PackedStringArray = []
 			for q in Inventory.queue:
 				names.append(DB.item(DB.recipe(StringName(q.recipe)).result).display_name)
-			qlabel.text = "Fabricando: " + "  →  ".join(names)
+			qlabel.text = ("En espera: inventario lleno — libera espacio  ·  " if Inventory.queue[0].get("waiting", false) else "Fabricando: ") + "  →  ".join(names)
 			qbar.value = Inventory.job_progress())
 	for r in DB.recipes:
 		var rid: StringName = r.id

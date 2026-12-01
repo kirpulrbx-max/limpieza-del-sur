@@ -75,6 +75,7 @@ func _ready() -> void:
 	pickups.name = "ItemPickups"
 	pickups.world = self
 	add_child(pickups)
+	Inventory.overflow.connect(_on_inventory_overflow)
 	fauna = Node3D.new()
 	fauna.set_script(FAUNA_SCRIPT)
 	fauna.name = "Fauna"
@@ -121,6 +122,11 @@ func _ready() -> void:
 		ts.set_script(load("res://tests/title_shot.gd"))
 		ts.world = self
 		add_child(ts)
+	elif _arg_value("--test-script=") != "":
+		var tsn := Node.new()
+		tsn.set_script(load(_arg_value("--test-script=")))
+		tsn.world = self
+		add_child(tsn)
 	elif "--autotest" in OS.get_cmdline_user_args():
 		var bot := Node.new()
 		bot.set_script(load("res://tests/autoplay.gd"))
@@ -130,7 +136,29 @@ func _ready() -> void:
 		hud.show_title()
 
 
-## Arranca la partida (desde la pantalla de título).
+## Lo que no cabe en el inventario cae junto al jugador para recogerlo más tarde.
+func _on_inventory_overflow(id: String, amount: int) -> void:
+	if not GameState.running or player == null:
+		return
+	var base: Vector3 = player.global_position
+	for i in mini(amount, 12):
+		var a := randf() * TAU
+		var off := Vector3(cos(a), 0, sin(a)) * randf_range(1.2, 2.2)
+		var pos := base + off
+		var iv: Node3D = island_at(pos)
+		if iv:
+			var local: Vector3 = iv.to_local(pos)
+			pos.y = iv.to_global(Vector3(local.x, iv.layout.height_at(local.x, local.z), local.z)).y
+		pickups.spawn(id, pos)
+
+
+func _arg_value(prefix: String) -> String:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with(prefix):
+			return arg.substr(prefix.length())
+	return ""
+
+
 ## Arranca la partida. seed_value < 0 = semilla aleatoria. play_intro muestra el prólogo.
 func start_game(load_save: bool, seed_value: int = -1, play_intro: bool = false) -> void:
 	if load_save and SaveManager.has_save():

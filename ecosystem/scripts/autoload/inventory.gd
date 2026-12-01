@@ -5,6 +5,8 @@ extends Node
 signal changed
 signal item_added(id: String, amount: int)
 signal crafted(id: String, amount: int)
+## Objetos que no cupieron y deben soltarse en el mundo (junto al jugador).
+signal overflow(id: String, amount: int)
 
 const BASE_SLOTS := 24
 const HOTBAR_SIZE := 6
@@ -16,6 +18,7 @@ var slots: Array = []
 var hotbar: Array = []
 var selected := 0
 var queue: Array = []
+var _last_full_warn := -100000
 
 
 func _ready() -> void:
@@ -82,7 +85,8 @@ func space_for(id: String) -> int:
 
 
 ## Añade objetos apilándolos. Devuelve cuántos se añadieron.
-func add(id: String, amount: int) -> int:
+## Con drop_overflow, lo que no cabe se suelta en el mundo en lugar de perderse.
+func add(id: String, amount: int, drop_overflow := false) -> int:
 	var d := DB.item(StringName(id))
 	if d == null or amount <= 0:
 		return 0
@@ -107,7 +111,25 @@ func add(id: String, amount: int) -> int:
 		_auto_hotbar(id)
 		item_added.emit(id, added)
 		changed.emit()
+	if left > 0:
+		if drop_overflow:
+			overflow.emit(id, left)
+		warn_full("%s: no cabe%s" % [d.display_name, " — cayó al suelo" if drop_overflow else ""])
 	return added
+
+
+## Aviso de inventario lleno limitado a uno cada pocos segundos (evita repeticiones).
+func warn_full(detail := "") -> void:
+	var now := Time.get_ticks_msec()
+	if now - _last_full_warn < 4000:
+		return
+	_last_full_warn = now
+	if has_node("/root/GameState"):
+		GameState.notify.emit("Inventario lleno" + ("" if detail == "" else "  ·  " + detail), "warn")
+
+
+func is_full_for(id: String) -> bool:
+	return space_for(id) <= 0
 
 
 func remove(id: String, amount: int) -> bool:
@@ -302,12 +324,19 @@ func tick(dt: float) -> void:
 	if queue.is_empty():
 		return
 	var job: Dictionary = queue[0]
-	job.remaining = float(job.remaining) - dt
+	job.remaining = maxf(0.0, float(job.remaining) - dt)
 	if job.remaining <= 0.0:
-		queue.pop_front()
 		var r := DB.recipe(StringName(job.recipe))
+		if r and space_for(String(r.result)) < r.result_amount:
+			# El resultado espera en la máquina hasta que haya sitio: no se pierde.
+			if not job.get("waiting", false):
+				job["waiting"] = true
+				changed.emit()
+			warn_full("%s espera en la cola de fabricación" % DB.item(r.result).display_name)
+			return
+		queue.pop_front()
 		if r:
-			add(String(r.result), r.result_amount)
+			add(String(r.result), r.result_amount, true)
 			GameState.add_stat("items_crafted", r.result_amount)
 			crafted.emit(String(r.result), r.result_amount)
 			GameState.notify.emit("Fabricado: %d × %s" % [r.result_amount, DB.item(r.result).display_name], "good")

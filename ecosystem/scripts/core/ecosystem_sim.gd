@@ -39,8 +39,11 @@ static func step(gs, dt: float) -> void:
 			if k.begins_with("item:"):
 				s["item_acc"] = float(s.get("item_acc", 0.0)) + float(sd.produce[k]) * boost * dt
 				if s.item_acc >= 1.0:
-					s.item_acc -= 1.0
-					Inventory.add(k.substr(5), 1)
+					# Con el inventario lleno la máquina guarda el objeto hasta que haya sitio.
+					if Inventory.add(k.substr(5), 1) > 0:
+						s.item_acc -= 1.0
+					else:
+						s.item_acc = 1.0
 				continue
 			if k == "light":
 				v *= (0.35 + 0.65 * day) * isl.light_mult
