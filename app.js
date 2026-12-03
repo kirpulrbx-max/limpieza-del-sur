@@ -20,6 +20,7 @@
 
   // nombre corto e ícono de cada catálogo
   const CATS = {
+    "Limpieza": ["Limpieza", "🧽"],
     "Navidad": ["Navidad", "🎄"],
     "Iluminación y pilas": ["Iluminación", "💡"],
     "Reflectores": ["Reflectores", "🔆"],
@@ -37,6 +38,7 @@
   const HERO = Object.assign({
     [ALL]: ["#5b78f8", "#3b5be0", "#8ea2ff", "#2f4fd6"],
     "Navidad": ["#d6303a", "#a3131f", "#ff8a7a", "#0f6b3a"],
+    "Limpieza": ["#2563eb", "#1e3a8a", "#93c5fd", "#172554"],
     "Iluminación y pilas": ["#f59e0b", "#c2410c", "#fcd34d", "#9a3412"],
     "Reflectores": ["#4338ca", "#1e1b4b", "#a5b4fc", "#0f172a"],
     "Recargables": ["#16a34a", "#065f46", "#86efac", "#064e3b"],
@@ -425,6 +427,25 @@
   $("#toTop").addEventListener("click", () => toResults(true));
   $("#fabCart").addEventListener("click", openCart);
   $("#mCart").addEventListener("click", openCart);
+
+  // ---- Ventana emergente de promoción (una vez por visita) ----
+  const promo = C.promo;
+  if (promo && cats.includes(promo.seccion) && $("#promo")) {
+    let seen = false;
+    try { seen = sessionStorage.getItem("lds-promo") === promo.img; } catch {}
+    if (!seen) setTimeout(() => {
+      $("#promoImg").src = (window.PROMO_BASE || "") + promo.img;
+      $("#promoImg").alt = promo.texto || "";
+      $("#promo").hidden = false; document.body.style.overflow = "hidden";
+      try { sessionStorage.setItem("lds-promo", promo.img); } catch {}
+    }, 900);
+    const closePromo = () => { $("#promo").hidden = true; document.body.style.overflow = ""; };
+    $("#promo").addEventListener("click", e => {
+      if (e.target.closest("[data-promo-go]")) { closePromo(); go(promo.seccion); toResults(true); }
+      else if (e.target.closest("#closePromo") || e.target === $("#promo")) closePromo();
+    });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#promo").hidden) closePromo(); });
+  }
 
   readUrl(); renderNav(); renderGrid(); renderCart();
 })();

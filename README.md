@@ -7,6 +7,7 @@ Página estática (HTML + CSS + JS, sin servidor). Se abre con `index.html` o se
 - `productos.js` — lista de productos extraída de los catálogos PDF: nombre, código, foto, presentación y precio.
 - `img/` — fotos de los productos.
 - `index.html`, `styles.css`, `app.js` — la página.
+- Ventana emergente de promoción: se configura en `config.js` (`promo`: imagen y sección a la que lleva). Sale una vez por visita.
 - `navidad/index.html` — página aparte solo con Navidad e Iluminación (usa los mismos productos, fotos y `app.js`; filtra las secciones en un `<script>` y guarda su propio pedido).
 - `tools/` — scripts para extraer productos de los catálogos PDF (ver abajo).
 

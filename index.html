@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=202612031700">
+  <link rel="stylesheet" href="styles.css?v=202612031800">
 </head>
 <body>
   <div class="page">
@@ -189,6 +189,15 @@
     </div>
   </div>
 
+  <!-- Promoción -->
+  <div class="promo" id="promo" hidden>
+    <div class="promo-box" role="dialog" aria-label="Promoción">
+      <button class="promo-img" data-promo-go><img id="promoImg" alt=""></button>
+      <button class="btn dark promo-cta" data-promo-go>Ver la oferta →</button>
+    </div>
+    <button class="promo-x" id="closePromo" aria-label="Cerrar">✕</button>
+  </div>
+
   <!-- Botones flotantes -->
   <div class="fab">
     <button class="btn dark fab-cart" id="fabCart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a2 2 0 1 1 0 4 2 2 0 0 1 0-4Zm10 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4ZM1 2h3.3l1 2H22l-3.6 9H7.2l-.9 2H19v2H3l2.2-4.3L2.6 4H1V2Z"/></svg> <span>Ver mi pedido (<b id="fabCount">0</b>)</span></button>
@@ -197,8 +206,8 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="config.js?v=202612031700"></script>
-  <script src="productos.js?v=202612031700"></script>
-  <script src="app.js?v=202612031700"></script>
+  <script src="config.js?v=202612031800"></script>
+  <script src="productos.js?v=202612031800"></script>
+  <script src="app.js?v=202612031800"></script>
 </body>
 </html>

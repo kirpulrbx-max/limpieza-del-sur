@@ -1,5 +1,6 @@
 // Generado desde los catálogos PDF. Campos: id, n=nombre, c=código, cat=catálogo, sub=categoría, p=presentación, b=bulto, u=unidades de venta, pr=precio en $
-window.PRODUCTOS = [{"id":"N-0001","n":"Luces lluvia","c":"","cat":"Navidad","img":"img/N-0001.jpg","sub":"Luces","p":"3 metros · multicolor, amarillo, blanco, azul, rojo, verde","pr":2.58},
+window.PRODUCTOS = [{"id":"L-0001","n":"Combo limpieza del hogar concentrada (jabón líquido, cloro y desinfectante)","c":"","cat":"Limpieza","img":"img/L-0001.jpg","sub":"Combos","p":"Pack de 3 productos esenciales","u":["Combo"],"pr":3.2},
+{"id":"N-0001","n":"Luces lluvia","c":"","cat":"Navidad","img":"img/N-0001.jpg","sub":"Luces","p":"3 metros · multicolor, amarillo, blanco, azul, rojo, verde","pr":2.58},
 {"id":"N-0002","n":"Luces normales","c":"","cat":"Navidad","img":"img/N-0002.jpg","sub":"Luces","p":"9 metros · cable transparente y verde · multicolor, amarillo, blanco, azul, rojo, verde","pr":1.9},
 {"id":"N-0003","n":"Luces de estrella","c":"","cat":"Navidad","img":"img/N-0003.jpg","sub":"Luces","p":"3 metros · multicolor, amarillo, blanco","pr":7.2},
 {"id":"N-0004","n":"Rabo mono verde","c":"","cat":"Navidad","img":"img/N-0004.jpg","sub":"Decoración","p":"2 metros","pr":0.54},
