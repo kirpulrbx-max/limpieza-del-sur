@@ -5,7 +5,7 @@
   const PAGE = 24;
   const ALL = "Todos";
   const state = { q: "", cat: ALL, sub: ALL };
-  const KEY = "lds-pedido";
+  const KEY = window.PEDIDO_KEY || "lds-pedido";
   let cart = load();
 
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } }
