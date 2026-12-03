@@ -93,7 +93,7 @@
     $("#tree").innerHTML = item(ALL, []) + cats.map(c => item(c, subsOf(c))).join("");
   }
   const tiles = () => [ALL, ...cats].map(c => `<button class="tile ${state.cat === c && !state.q ? "on" : ""}" data-go="${esc(c)}">
-      <span class="ico">${icon(c)}</span><span><b>${esc(label(c))}</b><small>${count(c)} productos</small></span></button>`).join("");
+      <span class="ico">${icon(c)}</span><span><b>${esc(label(c))}</b><small>${count(c)} producto${count(c) === 1 ? "" : "s"}</small></span></button>`).join("");
 
   function renderNav() {
     renderTree(); renderHero();
@@ -107,7 +107,7 @@
     if (on) sc.scrollLeft = on.offsetLeft - sc.clientWidth / 2 + on.offsetWidth / 2;
     $("#tiles").innerHTML = tiles();
     $("#homeTiles").hidden = state.cat !== ALL || !!state.q;
-    $("#homeTilesGrid").innerHTML = cats.map(c => `<button class="tile" data-go="${esc(c)}"><span class="ico">${icon(c)}</span><span><b>${esc(short(c))}</b><small>${count(c)} productos</small></span></button>`).join("");
+    $("#homeTilesGrid").innerHTML = cats.map(c => `<button class="tile" data-go="${esc(c)}"><span class="ico">${icon(c)}</span><span><b>${esc(short(c))}</b><small>${count(c)} producto${count(c) === 1 ? "" : "s"}</small></span></button>`).join("");
     // título de la sección
     $("#secTitle").innerHTML = state.q ? `Resultados para “${esc(state.q)}”`
       : `<span>${icon(state.cat)}</span> ${esc(label(state.cat))}${state.sub !== ALL ? ` <i>›</i> ${esc(state.sub)}` : ""}`;
