@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=202612031059">
+  <link rel="stylesheet" href="styles.css?v=202612031400">
 </head>
 <body>
   <div class="page">
@@ -48,19 +48,48 @@
       </form>
     </div>
 
+    <!-- Barra fija en el celular: sección actual, buscar y pedido -->
+    <div class="mbar" id="mbar">
+      <div class="mbar-row">
+        <button class="secbtn" id="secBtn" aria-label="Cambiar de sección">
+          <span class="ico" id="secIco">🛍️</span>
+          <span class="lbl"><small>Estás viendo · toca para cambiar</small><b id="secName">Todos los productos</b></span>
+          <span class="chev">▾</span>
+        </button>
+        <button class="round" id="mSearch" aria-label="Buscar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 0 1 5.9 12.1l4.8 4.8-1.4 1.4-4.8-4.8A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"/></svg></button>
+        <button class="round cart" id="mCart" aria-label="Ver pedido"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a2 2 0 1 1 0 4 2 2 0 0 1 0-4Zm10 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4ZM1 2h3.3l1 2H22l-3.6 9H7.2l-.9 2H19v2H3l2.2-4.3L2.6 4H1V2Z"/></svg><em id="mCount">0</em></button>
+      </div>
+      <form class="search m" id="mSearchForm" role="search" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 0 1 5.9 12.1l4.8 4.8-1.4 1.4-4.8-4.8A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"/></svg>
+        <input id="mq" type="search" placeholder="¿Qué producto buscas?" autocomplete="off" enterkeyhint="search">
+      </form>
+      <div class="subchips" id="subchips"></div>
+    </div>
+
     <!-- Catálogo -->
     <main class="shop">
       <aside class="side">
-        <h2>Categorías</h2>
+        <h2>Secciones</h2>
         <ul class="tree" id="tree"></ul>
       </aside>
-      <section class="results">
+      <section class="results" id="results">
+        <div class="home-tiles" id="homeTiles" hidden>
+          <h3>¿Qué estás buscando? Elige una sección</h3>
+          <div class="tiles" id="homeTilesGrid"></div>
+        </div>
         <div class="results-head">
-          <span id="resultCount"></span>
+          <div>
+            <h2 id="secTitle"></h2>
+            <span id="resultCount"></span>
+          </div>
+          <button class="btn ghost sm" id="clearFilter" hidden>✕ Ver todo</button>
         </div>
         <div class="grid" id="grid"></div>
-        <p class="empty" id="empty" hidden>No encontramos productos con esa búsqueda.</p>
-        <nav class="pager" id="pager" aria-label="Páginas"></nav>
+        <div class="empty" id="empty" hidden>
+          <p>No encontramos <b id="emptyQ"></b>. Revisa cómo lo escribiste o busca por otra palabra.</p>
+          <button class="btn dark" data-sections>Ver todas las secciones</button>
+        </div>
+        <div class="more" id="more"></div>
       </section>
     </main>
 
@@ -149,10 +178,27 @@
     <figure><img id="zoomImg" alt=""><figcaption id="zoomCap"></figcaption></figure>
   </div>
 
+  <!-- Elegir sección -->
+  <div class="sheet" id="sheet" hidden>
+    <div class="sheet-box" role="dialog" aria-label="Elige una sección">
+      <div class="sheet-head">
+        <h2>Elige una sección</h2>
+        <button class="round" id="closeSheet" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="tiles" id="tiles"></div>
+    </div>
+  </div>
+
+  <!-- Botones flotantes -->
+  <div class="fab">
+    <button class="btn dark fab-cart" id="fabCart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a2 2 0 1 1 0 4 2 2 0 0 1 0-4Zm10 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4ZM1 2h3.3l1 2H22l-3.6 9H7.2l-.9 2H19v2H3l2.2-4.3L2.6 4H1V2Z"/></svg> <span>Ver mi pedido (<b id="fabCount">0</b>)</span></button>
+    <button class="round to-top" id="toTop" aria-label="Volver al comienzo de la sección">↑</button>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="config.js?v=202612031059"></script>
-  <script src="productos.js?v=202612031059"></script>
-  <script src="app.js?v=202612031059"></script>
+  <script src="config.js?v=202612031400"></script>
+  <script src="productos.js?v=202612031400"></script>
+  <script src="app.js?v=202612031400"></script>
 </body>
 </html>

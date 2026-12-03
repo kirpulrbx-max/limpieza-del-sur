@@ -4,7 +4,7 @@
   const $ = s => document.querySelector(s);
   const PAGE = 24;
   const ALL = "Todos";
-  const state = { q: "", cat: ALL, sub: ALL, page: 1 };
+  const state = { q: "", cat: ALL, sub: ALL };
   const KEY = "lds-pedido";
   let cart = load();
 
@@ -33,31 +33,112 @@
 
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-  // ---- Categorías ----
+  // ---- Secciones ----
   const order = Object.keys(CATS);
   const cats = [...new Set(P.map(p => p.cat))].sort((a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99));
+  const icon = c => c === ALL ? "🛍️" : (CATS[c] || [, "•"])[1];
+  const label = c => c === ALL ? "Todos los productos" : short(c);
+  const count = c => c === ALL ? P.length : P.filter(p => p.cat === c).length;
+  const subsOf = c => c === ALL ? [] : [...new Set(P.filter(p => p.cat === c && p.sub).map(p => p.sub))];
+
   function renderTree() {
-    const item = (c, icon, n, subs) => {
+    const item = (c, subs) => {
       const open = subs.length && state.cat === c;
       return `<li class="${open ? "open" : ""}">
-        <button class="${state.cat === c && state.sub === ALL ? "on" : ""}" data-cat="${esc(c)}"><span class="ico">${icon}</span>${esc(c === ALL ? "Todos los productos" : short(c))}<span class="n">${n}</span>${subs.length ? `<span class="chev">▾</span>` : ""}</button>
+        <button class="${state.cat === c && state.sub === ALL && !state.q ? "on" : ""}" data-cat="${esc(c)}"><span class="ico">${icon(c)}</span>${esc(label(c))}<span class="n">${count(c)}</span>${subs.length ? `<span class="chev">▾</span>` : ""}</button>
         ${subs.length ? `<ul>${subs.map(s => `<li><button class="${state.cat === c && state.sub === s ? "on" : ""}" data-cat="${esc(c)}" data-sub="${esc(s)}">${esc(s)}</button></li>`).join("")}</ul>` : ""}
       </li>`;
     };
-    $("#tree").innerHTML = item(ALL, "🛍️", P.length, []) +
-      cats.map(c => item(c, (CATS[c] || [, "•"])[1], P.filter(p => p.cat === c).length, [...new Set(P.filter(p => p.cat === c && p.sub).map(p => p.sub))])).join("");
+    $("#tree").innerHTML = item(ALL, []) + cats.map(c => item(c, subsOf(c))).join("");
   }
-  $("#tree").addEventListener("click", e => {
-    const b = e.target.closest("[data-cat]"); if (!b) return;
-    state.cat = b.dataset.cat; state.sub = b.dataset.sub || ALL; state.page = 1;
-    renderTree(); renderGrid();
-  });
+  const tiles = () => [ALL, ...cats].map(c => `<button class="tile ${state.cat === c && !state.q ? "on" : ""}" data-go="${esc(c)}">
+      <span class="ico">${icon(c)}</span><span><b>${esc(label(c))}</b><small>${count(c)} productos</small></span></button>`).join("");
 
+  function renderNav() {
+    renderTree();
+    // barra fija del celular: sección actual + subsecciones
+    $("#secIco").textContent = state.q ? "🔍" : icon(state.cat);
+    $("#secName").textContent = state.q ? `“${state.q}”` : label(state.cat);
+    const subs = state.q ? [] : subsOf(state.cat);
+    const sc = $("#subchips");
+    sc.innerHTML = subs.length ? [ALL, ...subs].map(s => `<button class="chip ${state.sub === s ? "on" : ""}" data-sub="${esc(s)}">${esc(s === ALL ? "Todo" : s)}</button>`).join("") : "";
+    const on = sc.querySelector(".on");
+    if (on) sc.scrollLeft = on.offsetLeft - sc.clientWidth / 2 + on.offsetWidth / 2;
+    $("#tiles").innerHTML = tiles();
+    $("#homeTiles").hidden = state.cat !== ALL || !!state.q;
+    $("#homeTilesGrid").innerHTML = cats.map(c => `<button class="tile" data-go="${esc(c)}"><span class="ico">${icon(c)}</span><span><b>${esc(short(c))}</b><small>${count(c)} productos</small></span></button>`).join("");
+    // título de la sección
+    $("#secTitle").innerHTML = state.q ? `Resultados para “${esc(state.q)}”`
+      : `<span>${icon(state.cat)}</span> ${esc(label(state.cat))}${state.sub !== ALL ? ` <i>›</i> ${esc(state.sub)}` : ""}`;
+    $("#clearFilter").hidden = state.cat === ALL && !state.q;
+  }
+
+  // ---- Dirección (para que el botón Atrás del teléfono vuelva a la sección anterior) ----
+  function syncUrl(push) {
+    const u = new URLSearchParams();
+    if (state.cat !== ALL) u.set("s", short(state.cat));
+    if (state.sub !== ALL) u.set("sub", state.sub);
+    if (state.q) u.set("q", state.q);
+    const url = location.pathname + (u.toString() ? `?${u}` : "") + location.hash;
+    try { history[push ? "pushState" : "replaceState"](null, "", url); } catch {}
+  }
+  function readUrl() {
+    const u = new URLSearchParams(location.search);
+    const cat = cats.find(c => short(c) === u.get("s") || c === u.get("s")) || ALL;
+    state.cat = cat;
+    state.sub = subsOf(cat).includes(u.get("sub")) ? u.get("sub") : ALL;
+    state.q = u.get("q") || "";
+    $("#q").value = $("#mq").value = state.q;
+  }
+  addEventListener("popstate", () => { readUrl(); renderNav(); renderGrid(); });
+
+  const stickH = () => { const b = $("#mbar"); return b.offsetParent ? b.offsetHeight : 0; };
+  // lleva al comienzo de la lista si la persona ya bajó
+  function toResults(force) {
+    const top = $("#results").getBoundingClientRect().top + scrollY - stickH() - 12;
+    if (force || scrollY > top) scrollTo({ top, behavior: "smooth" });
+  }
+
+  function go(cat, sub = ALL) {
+    state.cat = cat; state.sub = sub; state.q = ""; $("#q").value = $("#mq").value = "";
+    syncUrl(true); closeSheet(); renderNav(); renderGrid(); toResults();
+  }
+  document.addEventListener("click", e => {
+    const g = e.target.closest("[data-go]");
+    if (g) { e.preventDefault(); return go(g.dataset.go, g.dataset.gosub || ALL); }
+    if (e.target.closest("[data-sections]")) return openSheet();
+  });
+  $("#tree").addEventListener("click", e => {
+    const b = e.target.closest("[data-cat]"); if (b) go(b.dataset.cat, b.dataset.sub || ALL);
+  });
+  $("#subchips").addEventListener("click", e => {
+    const b = e.target.closest("[data-sub]"); if (b) go(state.cat, b.dataset.sub);
+  });
+  $("#clearFilter").addEventListener("click", () => go(ALL));
+
+  // ---- Búsqueda (busca en todo el catálogo) ----
   let t;
-  $("#q").addEventListener("input", e => { clearTimeout(t); t = setTimeout(() => { state.q = e.target.value; state.page = 1; renderGrid(); }, 150); });
-  $("#searchForm").addEventListener("submit", e => { e.preventDefault(); state.q = $("#q").value; state.page = 1; renderGrid(); $("#catalogo").scrollIntoView({ behavior: "smooth" }); });
+  function setQuery(v, now) {
+    clearTimeout(t);
+    t = setTimeout(() => {
+      v = v.trim();
+      if (v === state.q) return;
+      if (!state.q && v) syncUrl(true); // guarda la sección donde estaba antes de buscar
+      state.q = v; if (v) { state.cat = ALL; state.sub = ALL; }
+      $("#q").value = $("#mq").value = v;
+      syncUrl(false); renderNav(); renderGrid();
+    }, now ? 0 : 250);
+  }
+  $("#q").addEventListener("input", e => setQuery(e.target.value));
+  $("#mq").addEventListener("input", e => setQuery(e.target.value));
+  $("#searchForm").addEventListener("submit", e => { e.preventDefault(); setQuery($("#q").value, true); setTimeout(() => toResults(true), 30); $("#q").blur(); });
+  $("#mSearchForm").addEventListener("submit", e => { e.preventDefault(); setQuery($("#mq").value, true); setTimeout(() => toResults(), 30); $("#mq").blur(); });
   $("#focusSearch").addEventListener("click", () => { $("#catalogo").scrollIntoView({ behavior: "smooth" }); setTimeout(() => $("#q").focus(), 350); });
-  $("#brand").addEventListener("click", () => { state.cat = ALL; state.sub = ALL; state.q = ""; $("#q").value = ""; state.page = 1; renderTree(); renderGrid(); });
+  $("#mSearch").addEventListener("click", () => {
+    const f = $("#mSearchForm"); f.hidden = !f.hidden;
+    if (!f.hidden) $("#mq").focus();
+  });
+  $("#brand").addEventListener("click", () => go(ALL));
 
   function filtered() {
     const words = norm(state.q).split(/\s+/).filter(Boolean);
@@ -68,6 +149,13 @@
       // primero los productos con precio; los que no tienen precio van al final (sort es estable)
       .sort((a, b) => (a.pr == null) - (b.pr == null));
   }
+
+  // ---- Selector de secciones (ventana) ----
+  function openSheet() { $("#tiles").innerHTML = tiles(); $("#sheet").hidden = false; document.body.style.overflow = "hidden"; }
+  function closeSheet() { if ($("#sheet").hidden) return; $("#sheet").hidden = true; document.body.style.overflow = ""; }
+  $("#secBtn").addEventListener("click", openSheet);
+  $("#closeSheet").addEventListener("click", closeSheet);
+  $("#sheet").addEventListener("click", e => { if (e.target === $("#sheet")) closeSheet(); });
 
   // ---- Tarjetas ----
   function card(p) {
@@ -89,32 +177,55 @@
     </article>`;
   }
 
-  function pager(total) {
-    const pages = Math.ceil(total / PAGE), cur = state.page;
-    if (pages <= 1) { $("#pager").innerHTML = ""; return; }
-    const nums = [];
-    for (let i = 1; i <= pages; i++) {
-      if (i === 1 || i === pages || Math.abs(i - cur) <= 1 || (cur <= 3 && i <= 4) || (cur >= pages - 2 && i >= pages - 3)) nums.push(i);
-      else if (nums[nums.length - 1] !== "…") nums.push("…");
-    }
-    $("#pager").innerHTML = `<button data-page="${cur - 1}" ${cur === 1 ? "disabled" : ""}>← Anterior</button>
-      <div class="nums">${nums.map(n => n === "…" ? `<span class="gap">…</span>` : `<button data-page="${n}" class="${n === cur ? "on" : ""}">${n}</button>`).join("")}</div>
-      <button data-page="${cur + 1}" ${cur === pages ? "disabled" : ""}>Siguiente →</button>`;
-  }
-  $("#pager").addEventListener("click", e => {
-    const b = e.target.closest("[data-page]"); if (!b || b.disabled) return;
-    state.page = +b.dataset.page; renderGrid();
-    $("#catalogo").scrollIntoView({ behavior: "smooth" });
-  });
-
+  // ---- Lista infinita: va cargando productos al bajar hasta que se acaba la sección ----
+  let list = [], shown = 0;
   function renderGrid() {
-    const list = filtered();
-    const from = (state.page - 1) * PAGE;
-    $("#grid").innerHTML = list.slice(from, from + PAGE).map(card).join("");
-    $("#resultCount").textContent = list.length ? `Mostrando ${from + 1}–${Math.min(from + PAGE, list.length)} de ${list.length} productos` : "";
+    list = filtered(); shown = 0;
+    $("#grid").innerHTML = "";
+    $("#resultCount").textContent = list.length ? `${list.length} producto${list.length === 1 ? "" : "s"}` : "";
     $("#empty").hidden = list.length > 0;
-    pager(list.length);
+    $("#emptyQ").textContent = state.q ? `“${state.q}”` : "productos";
+    more();
   }
+  // siguiente sección para seguir viendo al terminar
+  function nextSection() {
+    if (state.q || state.cat === ALL) return null;
+    const subs = subsOf(state.cat);
+    if (state.sub !== ALL) {
+      const i = subs.indexOf(state.sub);
+      if (i < subs.length - 1) return [state.cat, subs[i + 1], subs[i + 1]];
+    }
+    const c = cats[(cats.indexOf(state.cat) + 1) % cats.length];
+    return [c, ALL, short(c)];
+  }
+  function more() {
+    const next = list.slice(shown, shown + PAGE);
+    $("#grid").insertAdjacentHTML("beforeend", next.map(card).join(""));
+    shown += next.length;
+    const m = $("#more");
+    if (shown < list.length) {
+      m.className = "more";
+      m.innerHTML = `<span class="loading"><i></i>Cargando más productos… (${shown} de ${list.length})</span>
+        <button class="btn ghost" data-more>Ver más productos</button>`;
+      requestAnimationFrame(check);
+      return;
+    }
+    if (!list.length) { m.className = "more"; m.innerHTML = ""; return; }
+    m.className = "more end";
+    const where = state.q ? "de esta búsqueda" : state.sub !== ALL ? `de ${state.sub}` : state.cat === ALL ? "del catálogo" : `de ${short(state.cat)}`;
+    const nx = nextSection();
+    m.innerHTML = `<p><b>✓ Ya viste ${list.length === 1 ? "el único producto" : `los ${list.length} productos`} ${esc(where)}</b></p>
+      <div class="end-acts">
+        ${nx ? `<button class="btn dark" data-go="${esc(nx[0])}" data-gosub="${esc(nx[1])}">Seguir con ${esc(nx[2])} →</button>` : ""}
+        <button class="btn ghost" data-sections>Ver todas las secciones</button>
+      </div>`;
+  }
+  function check() {
+    if (shown < list.length && $("#more").getBoundingClientRect().top < innerHeight + 900) more();
+  }
+  if ("IntersectionObserver" in window) new IntersectionObserver(e => { if (e[0].isIntersecting) check(); }, { rootMargin: "900px 0px" }).observe($("#more"));
+  addEventListener("scroll", check, { passive: true });
+  $("#more").addEventListener("click", e => { if (e.target.closest("[data-more]")) more(); });
 
   // ---- Recomendados ----
   $("#rail").innerHTML = shuffle(P.filter(p => p.pr != null)).slice(0, 12).map(card).join("");
@@ -148,7 +259,7 @@
   function renderCart() {
     cart = cart.filter(l => byId[l.id]);
     const n = cart.reduce((s, l) => s + l.qty, 0);
-    $("#cartCount").textContent = n;
+    $("#cartCount").textContent = $("#mCount").textContent = $("#fabCount").textContent = n;
     $("#emptyCart").hidden = cart.length > 0;
     $("#orderForm").hidden = cart.length === 0;
     $("#lines").innerHTML = cart.map((l, i) => {
@@ -169,6 +280,7 @@
     const priced = cart.map(lineTotal).filter(t => t != null);
     $("#total").hidden = !priced.length;
     $("#total").innerHTML = `<span>Total estimado</span><b>${money(priced.reduce((a, b) => a + b, 0))}</b>${priced.length < cart.length ? "<small>Algunos productos no tienen precio; el vendedor te lo confirma.</small>" : ""}`;
+    floaters();
   }
   $("#lines").addEventListener("click", e => {
     const li = e.target.closest(".line"); if (!li) return;
@@ -252,7 +364,7 @@
     $("#zoom").hidden = false;
   }
   $("#zoom").addEventListener("click", () => { $("#zoom").hidden = true; });
-  document.addEventListener("keydown", e => { if (e.key === "Escape") { $("#zoom").hidden = true; closeCart(); } });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") { $("#zoom").hidden = true; closeCart(); closeSheet(); } });
   let tt;
   function toast(s) { const el = $("#toast"); el.textContent = s; el.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => el.classList.remove("show"), 1800); }
 
@@ -260,10 +372,20 @@
   $("#ctaCart").addEventListener("click", openCart);
   $("#footName").textContent = C.empresa;
   $("#footRif").textContent = `RIF ${C.rif}`;
-  $("#footCats").innerHTML = cats.map(c => `<li><a href="#catalogo" data-fcat="${esc(c)}">${esc(short(c))}</a></li>`).join("");
-  $("#footCats").addEventListener("click", e => { const a = e.target.closest("[data-fcat]"); if (!a) return; state.cat = a.dataset.fcat; state.sub = ALL; state.page = 1; renderTree(); renderGrid(); });
+  $("#footCats").innerHTML = cats.map(c => `<li><a href="#catalogo" data-go="${esc(c)}">${esc(short(c))}</a></li>`).join("");
   $("#footVend").innerHTML = C.vendedores.map(v => `<li><a href="https://wa.me/${v.whatsapp.replace(/\D/g, "")}" target="_blank" rel="noopener">${esc(v.nombre)}</a></li>`).join("");
   $("#copy").textContent = `© ${new Date().getFullYear()} ${C.empresa}`;
 
-  renderTree(); renderGrid(); renderCart();
+  // ---- Botones flotantes: volver arriba y ver pedido ----
+  function floaters() {
+    const y = scrollY, top = $("#results").getBoundingClientRect().top + y;
+    $("#toTop").classList.toggle("show", y > top + 900);
+    $("#fabCart").classList.toggle("show", cart.length > 0 && y > top);
+  }
+  addEventListener("scroll", floaters, { passive: true });
+  $("#toTop").addEventListener("click", () => toResults(true));
+  $("#fabCart").addEventListener("click", openCart);
+  $("#mCart").addEventListener("click", openCart);
+
+  readUrl(); renderNav(); renderGrid(); renderCart();
 })();
