@@ -36,7 +36,11 @@ for (const p of all) {
   const base = /^Kit de bombillo LED para faro/.test(p.n) && /^KB-(?:T15|L6S)-(\w+)$/.exec(p.c);
   if (base && !p.n.includes(`(${base[1]})`)) p.n += ` (${base[1]})`;
 }
-const removed = all.filter(p => isBulb(p) && !brand(p));
+// Quitados a pedido: lámparas (menos las superficiales Kingsbright y las de manzana), lámparas de mesa,
+// bombillos decorativos, rieles, cintas LED, iluminación automotriz, socates (menos la caja de 400)
+// y las lámparas recargables largas LED 40W y 60W.
+const QUITAR = new Set(["K-0052", "K-0053", "K-0054", "K-0055", "K-0056", "K-0057", "K-0058", "K-0059", "K-0060", "K-0061", "K-0062", "K-0063", "K-0064", "K-0065", "K-0066", "K-0067", "K-0118", "K-0119", "K-0121", "K-0122", "G-0009", "G-0010", "G-0011", "G-0012", "G-0013", "G-0014", "G-0027", "G-0028", "G-0029", "G-0035", "G-0036", "G-0037", "G-0042", "G-0043", "G-0044", "G-0045", "G-0046", "C-0004", "C-0005", "C-0006", "G-0051", "G-0052", "G-0053", "G-0054", "G-0055", "G-0056", "G-0057", "K-0068", "K-0069", "K-0070", "K-0071", "K-0072", "K-0073", "K-0074", "K-0075", "K-0076", "K-0077", "K-0078", "K-0079", "K-0080", "K-0081", "K-0082", "K-0083", "K-0084", "K-0085", "K-0086", "K-0087", "K-0088", "K-0089", "K-0090", "G-0107", "G-0108", "G-0116", "G-0125", "G-0126", "C-0271", "B-0011", "B-0012", "B-0013", "B-0014", "B-0015", "B-0016", "B-0019", "B-0017", "B-0018", "C-0007", "C-0008"]);
+const removed = all.filter(p => (isBulb(p) && !brand(p)) || QUITAR.has(p.id));
 const list = all.filter(p => !removed.includes(p));
 
 // orden de los Kingsbright: bombillos normales, decorativos y recargables
@@ -64,7 +68,7 @@ const NEW = ["Reflectores", "Recargables"];
 for (const p of [...inCat, ...list.filter(p => NEW.includes(p.cat))]) {
   if (/recargable/i.test(p.n) || p.sub === "Iluminación recargable" || p.cat === "Recargables") {
     p.cat = "Recargables";
-    p.sub = /^bombillo/i.test(p.n) ? "Bombillos" : /^linterna/i.test(p.n) ? "Linternas" : /^reflector/i.test(p.n) ? "Reflectores" : "Lámparas";
+    p.sub = /^ventilador/i.test(p.n) ? "Ventiladores" : /^bombillo/i.test(p.n) ? "Bombillos" : /^linterna/i.test(p.n) ? "Linternas" : /^reflector/i.test(p.n) ? "Reflectores" : "Lámparas";
   } else if (p.sub === "Reflectores" || /^reflector/i.test(p.n) || p.cat === "Reflectores") {
     p.cat = "Reflectores";
     p.sub = /solar/i.test(p.n) ? "Solares" : /socate/i.test(p.n) ? "De socate" : "LED";
