@@ -64,7 +64,9 @@
     return P.filter(p =>
       (state.cat === ALL || p.cat === state.cat) &&
       (state.sub === ALL || p.sub === state.sub) &&
-      words.every(w => p._s.includes(w)));
+      words.every(w => p._s.includes(w)))
+      // primero los productos con precio; los que no tienen precio van al final (sort es estable)
+      .sort((a, b) => (a.pr == null) - (b.pr == null));
   }
 
   // ---- Tarjetas ----
@@ -115,7 +117,7 @@
   }
 
   // ---- Recomendados ----
-  $("#rail").innerHTML = shuffle(P).slice(0, 12).map(card).join("");
+  $("#rail").innerHTML = shuffle(P.filter(p => p.pr != null)).slice(0, 12).map(card).join("");
   const step = () => $("#rail").firstElementChild.offsetWidth + 18;
   $("#recPrev").addEventListener("click", () => $("#rail").scrollBy({ left: -step(), behavior: "smooth" }));
   $("#recNext").addEventListener("click", () => $("#rail").scrollBy({ left: step(), behavior: "smooth" }));
