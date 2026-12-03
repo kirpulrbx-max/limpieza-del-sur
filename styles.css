@@ -43,7 +43,7 @@ a { color: inherit; }
 @keyframes bump { 50% { transform: scale(1.12); } }
 
 /* ---- Portada ---- */
-.hero { position: relative; height: 330px; overflow: hidden; background: radial-gradient(circle at 20% 10%, #8ea2ff 0, transparent 45%), radial-gradient(circle at 85% 80%, #2f4fd6 0, transparent 55%), linear-gradient(135deg, #5b78f8, #3b5be0); }
+.hero { position: relative; height: 380px; overflow: hidden; transition: background .4s; background: radial-gradient(circle at 20% 10%, #8ea2ff 0, transparent 45%), radial-gradient(circle at 85% 80%, #2f4fd6 0, transparent 55%), linear-gradient(135deg, #5b78f8, #3b5be0); }
 .hero::before { content: ""; position: absolute; inset: 0; background:
   radial-gradient(circle at 12% 62%, rgba(255,255,255,.22) 0 26px, transparent 27px),
   radial-gradient(circle at 18% 75%, rgba(255,255,255,.16) 0 14px, transparent 15px),
@@ -62,7 +62,9 @@ a { color: inherit; }
 .links a { text-decoration: none; color: var(--muted); font-size: 13px; font-weight: 500; }
 .links a.on, .links a:hover { color: var(--ink); font-weight: 600; }
 .nav-actions { display: flex; gap: 8px; }
-.hero-word { position: absolute; z-index: 2; left: 0; right: 0; bottom: -0.2em; text-align: center; color: #fff; font-weight: 600; letter-spacing: -.05em; line-height: 1; font-size: clamp(90px, 19vw, 250px); pointer-events: none; user-select: none; }
+.hero-word { position: absolute; z-index: 2; left: 0; right: 0; bottom: 50px; text-align: center; color: #fff; font-weight: 700; letter-spacing: -.05em; line-height: .9; font-size: 150px; pointer-events: none; user-select: none; text-shadow: 0 6px 30px rgba(0,0,0,.18); }
+.hero-word span { display: inline-block; white-space: nowrap; transition: opacity .25s, transform .25s; }
+.hero-word span.swap { opacity: 0; transform: translateY(14px); }
 
 .searchbar { position: relative; z-index: 4; margin: -44px 28px 0; background: #fff; border-radius: 14px 14px 0 0; padding: 16px 12px 14px 20px; display: flex; align-items: center; gap: 16px; }
 .searchbar h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -.02em; flex: 1; }
@@ -247,8 +249,8 @@ a { color: inherit; }
   .home-tiles .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
-  .hero { height: 240px; }
-  .hero-word { font-size: 21vw; }
+  .hero { height: 270px; }
+  .hero-word { bottom: 46px; }
   .hero-lines { display: none; }
   .nav { left: 16px; right: 16px; }
   .links { display: none; }

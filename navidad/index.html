@@ -9,10 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../styles.css?v=202612031530">
-  <style>
-    .hero { background: radial-gradient(circle at 20% 10%, #ff8a7a 0, transparent 45%), radial-gradient(circle at 85% 80%, #0f6b3a 0, transparent 55%), linear-gradient(135deg, #d6303a, #a3131f); }
-  </style>
+  <link rel="stylesheet" href="../styles.css?v=202612031700">
 </head>
 <body>
   <div class="page">
@@ -39,7 +36,7 @@
         </div>
       </header>
       <div class="hero-lines" aria-hidden="true"><i style="width:190px"></i><i style="width:250px"></i><i style="width:150px"></i></div>
-      <div class="hero-word" aria-hidden="true">Navidad</div>
+      <div class="hero-word" aria-hidden="true"><span id="heroWord">Navidad</span></div>
     </section>
 
     <div class="searchbar" id="catalogo">
@@ -200,15 +197,17 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="../config.js?v=202612031530"></script>
-  <script src="../productos.js?v=202612031530"></script>
+  <script src="../config.js?v=202612031700"></script>
+  <script src="../productos.js?v=202612031700"></script>
   <script>
     // esta página muestra solo Navidad e Iluminación, con su propio pedido
     window.PEDIDO_KEY = "lds-pedido-navidad";
+    window.HERO_WORD = { "Todos": "Navidad" };
+    window.HERO = { "Todos": ["#d6303a", "#a3131f", "#ff8a7a", "#0f6b3a"] };
     window.PRODUCTOS = window.PRODUCTOS
-      .filter(p => p.cat === "Navidad" || p.cat === "Iluminación y pilas")
+      .filter(p => ["Navidad", "Iluminación y pilas", "Reflectores", "Recargables"].includes(p.cat))
       .map(p => ({ ...p, img: "../" + p.img }));
   </script>
-  <script src="../app.js?v=202612031530"></script>
+  <script src="../app.js?v=202612031700"></script>
 </body>
 </html>

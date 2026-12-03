@@ -22,6 +22,8 @@
   const CATS = {
     "Navidad": ["Navidad", "🎄"],
     "Iluminación y pilas": ["Iluminación", "💡"],
+    "Reflectores": ["Reflectores", "🔆"],
+    "Recargables": ["Recargables", "🔋"],
     "Hogar, cocina y decoración": ["Hogar", "🏠"],
     "Repostería": ["Repostería", "🧁"],
     "Tecnología": ["Tecnología", "🎧"],
@@ -30,6 +32,43 @@
     "Ferretería, electricidad y plomería": ["Ferretería", "🔧"],
   };
   const short = c => (CATS[c] || [c])[0];
+
+  // portada: la palabra grande y el color cambian con la sección
+  const HERO = Object.assign({
+    [ALL]: ["#5b78f8", "#3b5be0", "#8ea2ff", "#2f4fd6"],
+    "Navidad": ["#d6303a", "#a3131f", "#ff8a7a", "#0f6b3a"],
+    "Iluminación y pilas": ["#f59e0b", "#c2410c", "#fcd34d", "#9a3412"],
+    "Reflectores": ["#4338ca", "#1e1b4b", "#a5b4fc", "#0f172a"],
+    "Recargables": ["#16a34a", "#065f46", "#86efac", "#064e3b"],
+    "Hogar, cocina y decoración": ["#0d9488", "#115e59", "#5eead4", "#134e4a"],
+    "Repostería": ["#ec4899", "#9d174d", "#f9a8d4", "#831843"],
+    "Tecnología": ["#334155", "#0f172a", "#94a3b8", "#020617"],
+    "Electricidad": ["#eab308", "#a16207", "#fde047", "#713f12"],
+    "Variedades, mascotas y juguetes": ["#f97316", "#c2410c", "#fdba74", "#7c2d12"],
+    "Ferretería, electricidad y plomería": ["#64748b", "#334155", "#cbd5e1", "#1e293b"],
+  }, window.HERO || {});
+  const HERO_WORD = Object.assign({ [ALL]: "Catálogo" }, window.HERO_WORD || {});
+  let heroNow = "";
+  function fitHero() {
+    const w = $("#heroWord"), box = $(".hero");
+    w.style.fontSize = "100px";
+    const max = innerWidth <= 760 ? box.clientHeight * .42 : box.clientHeight * .52;
+    w.style.fontSize = Math.min(max, 100 * box.clientWidth * .9 / w.offsetWidth) + "px";
+  }
+  function renderHero() {
+    const key = state.q ? "q" : state.cat;
+    if (key === heroNow) return;
+    const first = !heroNow; heroNow = key;
+    const word = state.q ? "Búsqueda" : HERO_WORD[state.cat] || short(state.cat);
+    const [a, b, c, d] = HERO[state.q ? ALL : state.cat] || HERO[ALL];
+    $(".hero").style.background = `radial-gradient(circle at 20% 10%, ${c} 0, transparent 45%), radial-gradient(circle at 85% 80%, ${d} 0, transparent 55%), linear-gradient(135deg, ${a}, ${b})`;
+    const w = $("#heroWord");
+    const set = () => { w.textContent = word; fitHero(); w.classList.remove("swap"); };
+    if (first) return set();
+    w.classList.add("swap"); setTimeout(set, 220);
+  }
+  addEventListener("resize", fitHero);
+  if (document.fonts) document.fonts.ready.then(fitHero);
 
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
@@ -55,7 +94,7 @@
       <span class="ico">${icon(c)}</span><span><b>${esc(label(c))}</b><small>${count(c)} productos</small></span></button>`).join("");
 
   function renderNav() {
-    renderTree();
+    renderTree(); renderHero();
     // barra fija del celular: sección actual + subsecciones
     $("#secIco").textContent = state.q ? "🔍" : icon(state.cat);
     $("#secName").textContent = state.q ? `“${state.q}”` : label(state.cat);

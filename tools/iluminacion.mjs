@@ -1,6 +1,7 @@
 // Ordena y limpia los bombillos del catálogo. Se corre después de merge.mjs:
 //   node iluminacion.mjs
 // - Elimina los bombillos que no son Kingsbright ni Amanerluz (en cualquier categoría).
+// - Pasa todo lo recargable a la sección "Recargables" y los reflectores a "Reflectores".
 // - En "Iluminación y pilas" pone primero los bombillos Amanerluz, después los Kingsbright,
 //   después todos los reflectores y al final el resto, sin cambiar el orden dentro de cada grupo.
 import fs from "fs";
@@ -57,9 +58,23 @@ const ilum = inCat
     (group(a.p) === 3 ? subFirst.get(a.p.sub) - subFirst.get(b.p.sub) : 0) || a.i - b.i)
   .map(x => x.p);
 
-const first = list.findIndex(p => p.cat === CAT);
-const rest = list.filter(p => p.cat !== CAT);
-const out = [...rest.slice(0, first), ...ilum, ...rest.slice(first)];
+// secciones propias: Recargables (todo lo recargable) y Reflectores (el resto de los reflectores).
+// Van justo después de Iluminación, con los productos con precio primero.
+const NEW = ["Reflectores", "Recargables"];
+for (const p of [...inCat, ...list.filter(p => NEW.includes(p.cat))]) {
+  if (/recargable/i.test(p.n) || p.sub === "Iluminación recargable" || p.cat === "Recargables") {
+    p.cat = "Recargables";
+    p.sub = /^bombillo/i.test(p.n) ? "Bombillos" : /^linterna/i.test(p.n) ? "Linternas" : /^reflector/i.test(p.n) ? "Reflectores" : "Lámparas";
+  } else if (p.sub === "Reflectores" || /^reflector/i.test(p.n) || p.cat === "Reflectores") {
+    p.cat = "Reflectores";
+    p.sub = /solar/i.test(p.n) ? "Solares" : /socate/i.test(p.n) ? "De socate" : "LED";
+  }
+}
+const byPrice = a => a.map((p, i) => ({ p, i })).sort((a, b) => (a.p.pr == null) - (b.p.pr == null) || a.i - b.i).map(x => x.p);
+const blocks = [ilum.filter(p => p.cat === CAT), ...NEW.map(c => byPrice([...ilum, ...list].filter((p, i, a) => p.cat === c && a.indexOf(p) === i)))];
+const first = list.findIndex(p => p.cat === CAT || NEW.includes(p.cat));
+const rest = list.filter(p => p.cat !== CAT && !NEW.includes(p.cat));
+const out = [...rest.slice(0, first), ...blocks.flat(), ...rest.slice(first)];
 
 const head = src.slice(0, src.indexOf("\n"));
 fs.writeFileSync(FILE, `${head}\nwindow.PRODUCTOS = ${JSON.stringify(out).replace(/\},\{/g, "},\n{")};\n`);
