@@ -9,6 +9,7 @@ Página estática (HTML + CSS + JS, sin servidor). Se abre con `index.html` o se
 - `index.html`, `styles.css`, `app.js` — la página.
 - Ventana emergente de promoción: se configura en `config.js` (`promo`: imagen y sección a la que lleva). Sale una vez por visita.
 - `navidad/index.html` — página aparte solo con Navidad e Iluminación (usa los mismos productos, fotos y `app.js`; filtra las secciones en un `<script>` y guarda su propio pedido).
+- `caja/` — **Caja rápida**: app para los trabajadores (ver abajo).
 - `tools/` — scripts para extraer productos de los catálogos PDF (ver abajo).
 
 ## Agregar o corregir un producto
@@ -50,3 +51,24 @@ Después de cambiar `productos.js`, `app.js`, `styles.css` o `config.js`, sube e
 
 ## Cómo funciona el pedido
 El cliente agrega productos al carrito, llena sus datos, escoge el vendedor, y al presionar **Enviar pedido por WhatsApp** se abre el chat del vendedor con el pedido ya escrito, con el total estimado de los productos que tienen precio.
+
+## Caja rápida (`caja/`)
+App web para cobrar más rápido: el trabajador apunta la cámara del teléfono al producto y la app lo **reconoce por su apariencia** (no usa código de barras), lo agrega a la cuenta con su precio y suma el total en $ y en Bs.
+
+Se abre en `https://<tu-pagina>/caja/`. **La cámara solo funciona con https://** (GitHub Pages, Netlify y Vercel lo dan). En el teléfono conviene usar "Agregar a pantalla de inicio".
+
+Cómo se usa:
+- **Cobrar**: pon el producto dentro del cuadro y toca el botón blanco. Si está seguro, lo agrega solo; si no, muestra las opciones más parecidas y tú tocas la correcta. **Cada vez que eliges, la caja aprende esa foto** y la próxima vez lo reconoce sola. Con "Auto: sí" escanea sin tocar el botón: solo hay que poner un producto tras otro. "Buscar" sirve para agregar por nombre o código.
+- **Enseñar**: elige un producto y tómale 5 o más fotos (de frente, de lado, de cerca, de lejos). Recomendado para los productos que más se venden.
+- **Ventas**: lo vendido hoy por método de pago, historial y descarga en CSV (Excel).
+- **Ajustes**: tasa del día, nombre del cajero, qué tan seguro debe estar para agregar solo, y **compartir lo aprendido** con otros teléfonos (descargar archivo en uno y cargarlo en los demás).
+
+Desde el primer día reconoce con las fotos del catálogo (`caja/huellas.bin`); con fotos tomadas en la tienda se vuelve mucho más precisa. Los precios salen de `productos.js`; los productos sin precio lo piden la primera vez y se guardan en el teléfono.
+Todo funciona dentro del teléfono (sin servidor ni internet después de cargar): el modelo de reconocimiento (MobileNet v2, TensorFlow.js) está en `caja/modelo/` y `caja/vendor/`. Las ventas y lo aprendido se guardan en cada teléfono.
+
+Cuando se agreguen productos o fotos nuevas al catálogo, recalcula las huellas (necesita Playwright con Chromium):
+
+```bash
+cd tools && npm install playwright && npx playwright install chromium
+node huellas.mjs
+```

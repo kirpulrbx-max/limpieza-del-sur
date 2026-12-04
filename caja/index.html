@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#141414">
+  <meta name="robots" content="noindex">
+  <title>Caja rápida — Limpieza del Sur</title>
+  <link rel="icon" href="../logo.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="caja.css?v=1">
+</head>
+<body>
+  <header class="top">
+    <img src="../logo.png" alt="" width="30" height="30">
+    <b>Caja rápida</b>
+    <nav class="tabs" id="tabs">
+      <button data-tab="cobrar" class="on">Cobrar</button>
+      <button data-tab="ensenar">Enseñar</button>
+      <button data-tab="ventas">Ventas</button>
+      <button data-tab="ajustes" aria-label="Ajustes">⚙︎</button>
+    </nav>
+  </header>
+
+  <!-- Cámara compartida por Cobrar y Enseñar -->
+  <section class="cam" id="cam">
+    <video id="video" playsinline muted autoplay></video>
+    <div class="guia" id="guia"><i></i><i></i><i></i><i></i></div>
+    <p class="cam-msg" id="camMsg">Cargando reconocimiento…</p>
+    <div class="cam-bar">
+      <button class="chip" id="autoBtn" aria-pressed="false" title="Escanear solo, sin tocar el botón">Auto: no</button>
+      <button class="disparo" id="disparo" aria-label="Escanear" disabled><span></span></button>
+      <button class="chip" id="buscarBtn">Buscar</button>
+    </div>
+  </section>
+
+  <!-- COBRAR -->
+  <main class="panel" id="p-cobrar">
+    <div class="sugerencias" id="sugerencias" hidden>
+      <div class="sug-cab"><b id="sugTitulo">¿Cuál es?</b><button class="x" id="sugCerrar" aria-label="Cerrar">✕</button></div>
+      <div class="sug-lista" id="sugLista"></div>
+    </div>
+    <ul class="carrito" id="carrito"></ul>
+    <p class="vacio" id="vacio">Apunta la cámara a un producto dentro del cuadro y toca el botón blanco.<br>La caja aprende cada vez que eliges el producto correcto.</p>
+  </main>
+
+  <!-- ENSEÑAR -->
+  <main class="panel" id="p-ensenar" hidden>
+    <div class="ens-prod" id="ensProd">
+      <button class="btn ghost full" id="ensElegir">Elegir producto para enseñar</button>
+    </div>
+    <p class="ayuda">Toma 5 o más fotos del producto: de frente, de lado, de cerca y de lejos, con la luz de la tienda. Así la caja lo reconoce sola.</p>
+    <div class="fotos" id="ensFotos"></div>
+    <h3>Productos enseñados <small id="ensCuenta"></small></h3>
+    <ul class="lista-min" id="ensLista"></ul>
+  </main>
+
+  <!-- VENTAS -->
+  <main class="panel" id="p-ventas" hidden>
+    <div class="resumen" id="resumen"></div>
+    <div class="fila-btns">
+      <button class="btn ghost" id="csvBtn">Descargar CSV</button>
+      <button class="btn ghost peligro" id="borrarVentas">Borrar historial</button>
+    </div>
+    <ul class="ventas" id="ventas"></ul>
+  </main>
+
+  <!-- AJUSTES -->
+  <main class="panel" id="p-ajustes" hidden>
+    <label class="campo">Nombre del cajero
+      <input id="ajCajero" placeholder="Ej: María">
+    </label>
+    <label class="campo">Tasa (Bs por 1 $)
+      <input id="ajTasa" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Ej: 245.50">
+    </label>
+    <label class="campo">Seguridad para agregar solo: <b id="ajUmbralTxt"></b>
+      <input id="ajUmbral" type="range" min="0.70" max="0.95" step="0.01">
+      <small>Más alto = pregunta más veces antes de agregar. Más bajo = más rápido, pero se puede equivocar.</small>
+    </label>
+    <label class="check"><input type="checkbox" id="ajCatalogo"> Reconocer también con las fotos del catálogo</label>
+    <label class="check"><input type="checkbox" id="ajSonido"> Sonido al agregar</label>
+    <h3>Compartir lo aprendido con otros teléfonos</h3>
+    <p class="ayuda">Descarga el archivo en el teléfono que ya aprendió y ábrelo en los demás con “Cargar archivo”. Lleva las fotos enseñadas y los precios cambiados.</p>
+    <div class="fila-btns">
+      <button class="btn dark" id="exportar">Descargar aprendizaje</button>
+      <label class="btn ghost">Cargar archivo<input type="file" id="importar" accept=".json,application/json" hidden></label>
+    </div>
+    <h3>Precios cambiados en este teléfono</h3>
+    <ul class="lista-min" id="preciosLista"></ul>
+    <p class="ayuda" id="estado"></p>
+  </main>
+
+  <!-- Barra del total -->
+  <footer class="total" id="totalBar">
+    <div><small id="totArt">0 artículos</small><b id="totUsd">$0.00</b><small id="totBs"></small></div>
+    <button class="btn ok grande" id="cobrarBtn" disabled>Cobrar</button>
+  </footer>
+
+  <!-- Buscador de productos -->
+  <dialog class="hoja" id="dlgBuscar">
+    <form method="dialog" class="hoja-cab"><b id="buscarTitulo">Buscar producto</b><button class="x" aria-label="Cerrar">✕</button></form>
+    <input id="buscarQ" type="search" placeholder="Nombre o código" autocomplete="off">
+    <ul class="lista-prod" id="buscarLista"></ul>
+  </dialog>
+
+  <!-- Precio de un producto -->
+  <dialog class="hoja chica" id="dlgPrecio">
+    <form method="dialog" id="precioForm">
+      <div class="hoja-cab"><b>Precio</b><button class="x" value="no" formnovalidate aria-label="Cerrar">✕</button></div>
+      <p id="precioNombre"></p>
+      <label class="campo">Precio en $
+        <input id="precioVal" type="number" inputmode="decimal" step="0.01" min="0" required>
+      </label>
+      <button class="btn dark full" value="si">Guardar precio</button>
+    </form>
+  </dialog>
+
+  <!-- Cobro -->
+  <dialog class="hoja" id="dlgCobro">
+    <form method="dialog" class="hoja-cab"><b>Cobrar</b><button class="x" aria-label="Cerrar">✕</button></form>
+    <div class="cobro-total"><b id="cobroUsd"></b><span id="cobroBs"></span></div>
+    <div class="metodos" id="metodos">
+      <button data-m="Efectivo $">Efectivo $</button>
+      <button data-m="Efectivo Bs">Efectivo Bs</button>
+      <button data-m="Pago móvil">Pago móvil</button>
+      <button data-m="Punto">Punto</button>
+      <button data-m="Zelle">Zelle</button>
+      <button data-m="Otro">Otro</button>
+    </div>
+    <label class="campo" id="recibidoCampo" hidden><span id="recibidoLbl">Recibido</span>
+      <input id="recibido" type="number" inputmode="decimal" step="0.01" min="0">
+    </label>
+    <p class="cambio" id="cambio"></p>
+    <button class="btn ok full grande" id="confirmarCobro" disabled>Venta lista</button>
+  </dialog>
+
+  <div class="aviso" id="aviso" hidden><span id="avisoTxt"></span><button id="avisoBtn">Deshacer</button></div>
+
+  <script src="vendor/tf.min.js"></script>
+  <script src="vision.js?v=1"></script>
+  <script src="../productos.js?v=202612032030"></script>
+  <script src="caja.js?v=1"></script>
+</body>
+</html>
