@@ -1,0 +1,77 @@
+[gd_resource type="Resource" script_class="DefList" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/def_list.gd" id="1_list"]
+[ext_resource type="Script" path="res://scripts/data/recipe_def.gd" id="2_def"]
+
+[sub_resource type="Resource" id="Resource_r_compost"]
+script = ExtResource("2_def")
+id = &"r_compost"
+result = &"compost"
+result_amount = 1
+ingredients = {"item:leaves": 4.0, "water": 5.0}
+time = 6.0
+energy = 0.0
+
+[sub_resource type="Resource" id="Resource_r_biomass"]
+script = ExtResource("2_def")
+id = &"r_biomass"
+result = &"biomass"
+result_amount = 2
+ingredients = {"item:leaves": 3.0, "item:algae": 1.0}
+time = 5.0
+energy = 2.0
+
+[sub_resource type="Resource" id="Resource_r_nutrients"]
+script = ExtResource("2_def")
+id = &"r_nutrients"
+result = &"nutrients"
+result_amount = 1
+ingredients = {"item:compost": 1.0, "item:flowers": 2.0}
+time = 10.0
+energy = 5.0
+unlock_tech = &"botany"
+
+[sub_resource type="Resource" id="Resource_r_energy_crystal"]
+script = ExtResource("2_def")
+id = &"r_energy_crystal"
+result = &"energy_crystal"
+result_amount = 1
+ingredients = {"item:minerals": 3.0}
+time = 12.0
+energy = 25.0
+unlock_tech = &"optics"
+
+[sub_resource type="Resource" id="Resource_r_energy_core"]
+script = ExtResource("2_def")
+id = &"r_energy_core"
+result = &"energy_core"
+result_amount = 1
+ingredients = {"item:energy_crystal": 3.0, "item:stone": 2.0, "item:tech_fragment": 1.0}
+time = 30.0
+energy = 40.0
+unlock_tech = &"automation"
+
+[sub_resource type="Resource" id="Resource_r_rare_seed"]
+script = ExtResource("2_def")
+id = &"r_rare_seed"
+result = &"rare_seed"
+result_amount = 1
+ingredients = {"seeds": 3.0, "item:nutrients": 1.0, "item:mushroom": 1.0}
+time = 20.0
+energy = 10.0
+unlock_tech = &"botany"
+min_level = 3
+
+[sub_resource type="Resource" id="Resource_r_fruit"]
+script = ExtResource("2_def")
+id = &"r_fruit"
+result = &"fruit"
+result_amount = 1
+ingredients = {"item:flowers": 2.0, "water": 10.0}
+time = 15.0
+energy = 5.0
+unlock_tech = &"botany"
+
+[resource]
+script = ExtResource("1_list")
+items = [SubResource("Resource_r_compost"), SubResource("Resource_r_biomass"), SubResource("Resource_r_nutrients"), SubResource("Resource_r_energy_crystal"), SubResource("Resource_r_energy_core"), SubResource("Resource_r_rare_seed"), SubResource("Resource_r_fruit")]

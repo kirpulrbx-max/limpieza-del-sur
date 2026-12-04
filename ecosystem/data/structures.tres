@@ -1,0 +1,124 @@
+[gd_resource type="Resource" script_class="DefList" load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/def_list.gd" id="1_list"]
+[ext_resource type="Script" path="res://scripts/data/structure_def.gd" id="2_def"]
+
+[sub_resource type="Resource" id="Resource_condenser"]
+script = ExtResource("2_def")
+id = &"condenser"
+display_name = "Condensador de rocío"
+description = "Condensa la humedad del cielo: produce agua."
+model = &"condenser"
+cost = {"essence": 50.0}
+cost_growth = 1.35
+produce = {"water": 0.6}
+footprint = 1.3
+switchable = true
+unlock_tech = &"condensation"
+
+[sub_resource type="Resource" id="Resource_prism"]
+script = ExtResource("2_def")
+id = &"prism"
+display_name = "Prisma solar"
+description = "Concentra la luz del sol (más de día): produce luz."
+model = &"prism"
+cost = {"essence": 60.0}
+cost_growth = 1.35
+produce = {"light": 0.5}
+footprint = 1.2
+switchable = true
+unlock_tech = &"optics"
+
+[sub_resource type="Resource" id="Resource_seeder"]
+script = ExtResource("2_def")
+id = &"seeder"
+display_name = "Sembrador autónomo"
+description = "Un dron que siembra semillas en las parcelas libres de su isla y riega los brotes."
+model = &"seeder"
+cost = {"essence": 300.0}
+cost_growth = 1.6
+footprint = 1.4
+max_count = 6
+unlock_tech = &"automation"
+
+[sub_resource type="Resource" id="Resource_collector"]
+script = ExtResource("2_def")
+id = &"collector"
+display_name = "Recolector de burbujas"
+description = "Atrae fenómenos cercanos y cosecha las floraciones de su isla."
+model = &"collector"
+cost = {"essence": 250.0}
+cost_growth = 1.6
+footprint = 1.4
+effect_radius = 12.0
+max_count = 6
+unlock_tech = &"automation"
+
+[sub_resource type="Resource" id="Resource_lamp"]
+script = ExtResource("2_def")
+id = &"lamp"
+display_name = "Farola de cristal"
+description = "Farola futurista: ilumina la noche y aporta un poco de luz."
+model = &"lamp"
+cost = {"essence": 40.0, "item:wood": 2.0, "item:minerals": 2.0}
+cost_growth = 1.25
+produce = {"light": 0.15}
+footprint = 0.7
+biodiversity = 0.3
+switchable = true
+unlock_tech = &"optics"
+
+[sub_resource type="Resource" id="Resource_bench"]
+script = ExtResource("2_def")
+id = &"bench"
+display_name = "Banco de madera"
+description = "Un lugar para contemplar el ecosistema. Aporta biodiversidad (las criaturas lo usan de refugio)."
+model = &"bench"
+cost = {"item:wood": 4.0}
+cost_growth = 1.2
+footprint = 1.0
+biodiversity = 1.0
+
+[sub_resource type="Resource" id="Resource_fountain"]
+script = ExtResource("2_def")
+id = &"fountain"
+display_name = "Fuente de cristal"
+description = "Agua en movimiento: produce agua y atrae vida."
+model = &"fountain"
+cost = {"essence": 120.0, "item:stone": 6.0, "item:minerals": 3.0}
+cost_growth = 1.4
+produce = {"water": 0.4}
+footprint = 1.4
+biodiversity = 1.5
+switchable = true
+unlock_tech = &"condensation"
+
+[sub_resource type="Resource" id="Resource_composter"]
+script = ExtResource("2_def")
+id = &"composter"
+display_name = "Compostador"
+description = "Convierte restos vegetales en compost (1 cada 45 s). Se puede apagar."
+model = &"composter"
+cost = {"essence": 180.0, "item:wood": 5.0, "item:stone": 3.0}
+cost_growth = 1.5
+produce = {"item:compost": 0.0222}
+footprint = 1.2
+max_count = 4
+switchable = true
+unlock_tech = &"botany"
+
+[sub_resource type="Resource" id="Resource_nest"]
+script = ExtResource("2_def")
+id = &"nest"
+display_name = "Nido de cristal"
+description = "Refugio geodésico: +6 de capacidad para fauna aérea."
+model = &"nest"
+cost = {"essence": 150.0, "oxygen": 40.0}
+cost_growth = 1.4
+fauna_capacity = 6.0
+footprint = 1.6
+unlock_tech = &"fauna"
+
+[resource]
+script = ExtResource("1_list")
+items = [SubResource("Resource_condenser"), SubResource("Resource_prism"), SubResource("Resource_seeder"), SubResource("Resource_collector"), SubResource("Resource_lamp"), SubResource("Resource_bench"), SubResource("Resource_fountain"), SubResource("Resource_composter"), SubResource("Resource_nest")]
