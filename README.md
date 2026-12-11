@@ -9,6 +9,7 @@ Página estática (HTML + CSS + JS, sin servidor). Se abre con `index.html` o se
 - `index.html`, `styles.css`, `app.js` — la página.
 - Ventana emergente de promoción: se configura en `config.js` (`promo`: imagen y sección a la que lleva). Sale una vez por visita.
 - `navidad/index.html` — página aparte solo con Navidad e Iluminación (usa los mismos productos, fotos y `app.js`; filtra las secciones en un `<script>` y guarda su propio pedido).
+- `tech/` — tienda aparte de accesorios tech y tuning estético para carros (ver `tech/README.md`).
 - `tools/` — scripts para extraer productos de los catálogos PDF (ver abajo).
 
 ## Agregar o corregir un producto

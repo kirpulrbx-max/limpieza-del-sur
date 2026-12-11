@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tienda — Accesorios tech y tuning</title>
+  <meta name="description" content="Cargadores, forros, audífonos, accesorios tech y tuning estético para tu carro. Arma tu pedido y envíalo por WhatsApp.">
+  <meta name="theme-color" content="#0a0b10">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+  <header class="nav">
+    <a class="brand" href="#top"><span class="logo">⚡</span><span id="brandName"></span></a>
+    <button class="cartbtn" id="openCart" aria-label="Ver pedido">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a2 2 0 1 1 0 4 2 2 0 0 1 0-4Zm10 0a2 2 0 1 1 0 4 2 2 0 0 1 0-4ZM1 2h3.3l1 2H22l-3.6 9H7.2l-.9 2H19v2H3l2.2-4.3L2.6 4H1V2Z"/></svg>
+      <span>Pedido</span><em id="cartCount">0</em>
+    </button>
+  </header>
+
+  <section class="hero" id="top">
+    <p class="kicker" id="lema"></p>
+    <h1>Tu teléfono cargado.<br>Tu carro con <span class="hl">estilo</span>.</h1>
+    <div class="worlds">
+      <button class="world tech" data-world="tech">
+        <span class="w-ico">📱</span>
+        <b>Tech</b>
+        <small>Cargadores, forros, audífonos y más</small>
+      </button>
+      <button class="world auto" data-world="auto">
+        <span class="w-ico">🏁</span>
+        <b>Tuning</b>
+        <small>Luces, interior, exterior y rines</small>
+      </button>
+    </div>
+  </section>
+
+  <main class="shop" id="tienda">
+    <div class="bar">
+      <div class="tabs" role="tablist">
+        <button data-world="todo" class="on">Todo</button>
+        <button data-world="tech">📱 Tech</button>
+        <button data-world="auto">🏁 Tuning</button>
+      </div>
+      <label class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 0 1 5.9 12.1l4.8 4.8-1.4 1.4-4.8-4.8A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"/></svg>
+        <input id="q" type="search" placeholder="Buscar: cargador, forro, luces…" autocomplete="off" enterkeyhint="search">
+      </label>
+      <div class="chips" id="chips"></div>
+    </div>
+
+    <section class="block" id="topBlock">
+      <h2>🔥 Lo más pedido</h2>
+      <div class="rail" id="rail"></div>
+    </section>
+
+    <section class="block">
+      <h2 id="gridTitle">Todos los productos</h2>
+      <div class="grid" id="grid"></div>
+      <p class="empty" id="empty" hidden>No encontramos eso. Escríbenos por WhatsApp y te lo conseguimos.</p>
+    </section>
+  </main>
+
+  <section class="perks">
+    <div><b>💬 Pide por WhatsApp</b><span>Arma tu pedido aquí y nos llega listo.</span></div>
+    <div><b>🚚 Entregas</b><span>Retiro, delivery o envío nacional.</span></div>
+    <div><b>✅ Te confirmamos</b><span>Disponibilidad y precio final antes de pagar.</span></div>
+  </section>
+
+  <footer class="foot">
+    <b id="footName"></b>
+    <span id="footInfo"></span>
+    <span id="copy"></span>
+  </footer>
+
+  <!-- Pedido -->
+  <div class="scrim" id="scrim" hidden></div>
+  <aside class="drawer" id="drawer" aria-label="Tu pedido" aria-hidden="true">
+    <div class="drawer-head">
+      <h2>Tu pedido</h2>
+      <button class="x" id="closeCart" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="drawer-body">
+      <ul class="lines" id="lines"></ul>
+      <p class="total" id="total" hidden></p>
+      <p class="muted" id="emptyCart">Tu pedido está vacío. Agrega productos de la tienda.</p>
+
+      <form id="orderForm" class="order" novalidate>
+        <h3>Tus datos</h3>
+        <label>Nombre *<input name="nombre" required autocomplete="name"></label>
+        <label>Teléfono *<input name="tel" required type="tel" autocomplete="tel"></label>
+        <label>Ciudad / dirección<input name="dir" autocomplete="street-address"></label>
+        <h3>Entrega</h3>
+        <div class="opts" id="entregas"></div>
+        <label>Notas<textarea name="notas" rows="2" placeholder="Algo que debamos saber…"></textarea></label>
+        <p class="err" id="err" hidden></p>
+        <button class="btn wa" type="submit">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.6-.3Z"/></svg>
+          Enviar pedido por WhatsApp
+        </button>
+        <button class="btn ghost" type="button" id="clearCart">Vaciar pedido</button>
+      </form>
+    </div>
+  </aside>
+
+  <!-- Detalle del producto -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="mName">
+      <button class="x" id="closeModal" aria-label="Cerrar">✕</button>
+      <div class="m-art" id="mArt"></div>
+      <div class="m-info">
+        <small id="mSub"></small>
+        <h3 id="mName"></h3>
+        <p id="mDesc"></p>
+        <p class="price" id="mPrice"></p>
+        <form id="mForm">
+          <div id="mOpts"></div>
+          <div class="qty-row">
+            <div class="qty"><button type="button" data-q="-1" aria-label="Menos">−</button><input id="mQty" type="number" min="1" value="1" inputmode="numeric" aria-label="Cantidad"><button type="button" data-q="1" aria-label="Más">+</button></div>
+            <button class="btn accent" type="submit">Agregar al pedido</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="config.js?v=1"></script>
+  <script src="productos.js?v=1"></script>
+  <script src="app.js?v=1"></script>
+</body>
+</html>
